@@ -231,7 +231,7 @@
       "name": "update_trip"
     },
     {
-      "description": "List a trip's events (the itinerary), day by day, with the leg (how you travel there) into each one. Times are HH:mm in the time zone of the day the event is on (each timed event carries it as timeZone; the trip's days list them too), as the app shows them; an event recorded in another time zone (a flight) also carries its own recorded times. Leave tripId out for the default trip. from / to (YYYY-MM-DD, inclusive) narrow it to those dates; unscheduled events without a day are only listed when neither is given. Each event has: id, title, type, kind (timed, allDay or unscheduled), date and dayNumber (day 1 is the first day), startTime/endTime with a dayOffset when they fall on another calendar day, place, notes, cancelled, todoCount, attachmentCount, leg (into this event: fromEventId, mode, minutes, note…) and closingLeg (from this event to the day's closing all-day event).",
+      "description": "List a trip's events (the itinerary), day by day, with the leg (how you travel there) into each one. Times are HH:mm in the time zone of the day the event is on (each timed event carries it as timeZone; the trip's days list them too), as the app shows them; an event recorded in another time zone (a flight) also carries its own recorded times. Leave tripId out for the default trip. from / to (YYYY-MM-DD, inclusive) narrow it to those dates; unscheduled events without a day are only listed when neither is given. Each event has: id, title, type, kind (timed, allDay or unscheduled), date and dayNumber (day 1 is the first day), startTime/endTime with a dayOffset when they fall on another calendar day, place, notes (the description, in Markdown), cancelled, todoCount, attachmentCount, leg (into this event: fromEventId, mode, minutes, note…) and closingLeg (from this event to the day's closing all-day event).",
       "inputSchema": {
         "properties": {
           "from": {
@@ -340,7 +340,7 @@
             "type": "string"
           },
           "notes": {
-            "description": "Notes: booking numbers, reminders. Empty string clears them.",
+            "description": "The event's description (booking numbers, reminders), in Markdown. Markdown subset, one line per paragraph: \"## \" a heading line, \"### \" a second-level heading line, \"- \" a list item, any other line plain text (start it with \"\\\" if it would otherwise look like one of those). Notes have no check items: \"- [ ] \" / \"- [x] \" is refused — make a to-do with create_todo instead. A photo is a line \"[image:<id>]\". A mention (the app's @name link to an event or a shopping item of this trip) is \"[mention:event:<eventId>|<name>]\" or \"[mention:shoppingItem:<itemId>|<name>]\" inside a line, with \"\\\" before any \"]\" or \"\\\" in the name; to add one use an id from list_events or list_shopping_items. Bold and italics are not expressed; lines you leave unchanged keep theirs. To change it, start from list_events' notes and keep every [image:<id>] line you do not mean to remove: leaving one out deletes that photo (the user is asked on the phone first), and an id the event does not have is refused. Photos cannot be added from here. Empty string clears the description.",
             "type": "string"
           },
           "placeId": {
@@ -490,7 +490,7 @@
             "type": "string"
           },
           "notes": {
-            "description": "Notes: booking numbers, reminders. Empty string clears them.",
+            "description": "The event's description (booking numbers, reminders), in Markdown. Markdown subset, one line per paragraph: \"## \" a heading line, \"### \" a second-level heading line, \"- \" a list item, any other line plain text (start it with \"\\\" if it would otherwise look like one of those). Notes have no check items: \"- [ ] \" / \"- [x] \" is refused — make a to-do with create_todo instead. A photo is a line \"[image:<id>]\". A mention (the app's @name link to an event or a shopping item of this trip) is \"[mention:event:<eventId>|<name>]\" or \"[mention:shoppingItem:<itemId>|<name>]\" inside a line, with \"\\\" before any \"]\" or \"\\\" in the name; to add one use an id from list_events or list_shopping_items. Bold and italics are not expressed; lines you leave unchanged keep theirs. To change it, start from list_events' notes and keep every [image:<id>] line you do not mean to remove: leaving one out deletes that photo (the user is asked on the phone first), and an id the event does not have is refused. Photos cannot be added from here. Empty string clears the description.",
             "type": "string"
           },
           "placeId": {
@@ -744,15 +744,54 @@
       "name": "list_todos"
     },
     {
-      "description": "Add a to-do. With eventId it goes on that event; without, it is an important to-do of the whole trip. It is added at the end of its list, not done unless done: true.",
+      "description": "Add a to-do. With eventId it goes on that event; without, it is an important to-do of the whole trip. It is added at the end of its list, not done unless done: true. Optional: a note, a marker colour (move, moveLocal, see, seeNature, eat, eatLight, stay, stayLodge, shop, shopMarket, misc) and a reminder (see reminder below).",
       "inputSchema": {
         "properties": {
+          "colour": {
+            "description": "Marker colour, one of: move, moveLocal, see, seeNature, eat, eatLight, stay, stayLodge, shop, shopMarket, misc. Null clears it.",
+            "enum": [
+              "move",
+              "moveLocal",
+              "see",
+              "seeNature",
+              "eat",
+              "eatLight",
+              "stay",
+              "stayLodge",
+              "shop",
+              "shopMarket",
+              "misc",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "done": {
             "description": "Already done. Default false.",
             "type": "boolean"
           },
           "eventId": {
             "description": "Event id from list_events. Leave out for an important to-do.",
+            "type": "string"
+          },
+          "note": {
+            "description": "Free-form note, may span lines. Null or empty clears it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reminder": {
+            "description": "When to remind, once, at a time in the future. ISO 8601: with an offset (2026-11-19T09:00:00+09:00) it is that moment; without one (2026-11-19T09:00) it is wall-clock time in reminderTimeZone. Null clears it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reminderTimeZone": {
+            "description": "IANA time zone the reminder is shown in, e.g. Asia/Tokyo. Defaults to the reminder's current zone, else the trip's time zone. Alone, it changes only the zone a reminder already set is shown in.",
             "type": "string"
           },
           "title": {
@@ -772,12 +811,51 @@
       "name": "create_todo"
     },
     {
-      "description": "Change a to-do's text or tick it done / not done. Only what you pass changes; passing what it already has writes nothing.",
+      "description": "Change a to-do's text, tick it done / not done, or change its note, marker colour or reminder. Only what you pass changes; passing what it already has writes nothing. Pass null for note, colour or reminder to clear it.",
       "inputSchema": {
         "properties": {
+          "colour": {
+            "description": "Marker colour, one of: move, moveLocal, see, seeNature, eat, eatLight, stay, stayLodge, shop, shopMarket, misc. Null clears it.",
+            "enum": [
+              "move",
+              "moveLocal",
+              "see",
+              "seeNature",
+              "eat",
+              "eatLight",
+              "stay",
+              "stayLodge",
+              "shop",
+              "shopMarket",
+              "misc",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "done": {
             "description": "Done or not.",
             "type": "boolean"
+          },
+          "note": {
+            "description": "Free-form note, may span lines. Null or empty clears it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reminder": {
+            "description": "When to remind, once, at a time in the future. ISO 8601: with an offset (2026-11-19T09:00:00+09:00) it is that moment; without one (2026-11-19T09:00) it is wall-clock time in reminderTimeZone. Null clears it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reminderTimeZone": {
+            "description": "IANA time zone the reminder is shown in, e.g. Asia/Tokyo. Defaults to the reminder's current zone, else the trip's time zone. Alone, it changes only the zone a reminder already set is shown in.",
+            "type": "string"
           },
           "title": {
             "description": "New text.",
@@ -820,7 +898,7 @@
       "name": "delete_todo"
     },
     {
-      "description": "List a trip's shopping list: each item's name, notes, reference price and currency, categories, status (pending / bought / skipped), what was paid, whether it is private, the events it can be bought at, and its price-comparison quotes. Leave tripId out for the default trip.",
+      "description": "List a trip's shopping list: each item's name, notes, reference price and currency, product type (productType, one of 26; null when never set) and its big category (categories, a one-item list), status (pending / bought / skipped), what was paid, whether it is private, the events it can be bought at, and its price-comparison quotes. Leave tripId out for the default trip.",
       "inputSchema": {
         "properties": {
           "tripId": {
@@ -836,23 +914,6 @@
       "description": "Add an item to a trip's shopping list. It is added at the end, private and not bought yet unless you say otherwise. A price without a currency uses the currency the user picked in the app.",
       "inputSchema": {
         "properties": {
-          "categories": {
-            "description": "Categories, in order. An item can have several.",
-            "items": {
-              "enum": [
-                "drugstore",
-                "clothing",
-                "souvenir",
-                "food",
-                "luxury",
-                "electronics",
-                "goods",
-                "other"
-              ],
-              "type": "string"
-            },
-            "type": "array"
-          },
           "currency": {
             "description": "ISO 4217 code of the price, e.g. JPY. Default: the currency the user picked in the app.",
             "type": "string"
@@ -886,6 +947,38 @@
             "description": "Only matters on a shared trip: private items are not shown to the others. New items are private.",
             "type": "boolean"
           },
+          "productType": {
+            "description": "What kind of product it is: exactly one of the 26 types. Each belongs to one big category (souvenir, food, drugstore, clothing, luxury, goods, electronics, other). other_product when none fits.",
+            "enum": [
+              "cookie",
+              "wagashi",
+              "cake_dessert",
+              "chocolate_candy",
+              "charm_badge",
+              "savory_snack",
+              "instant_meal",
+              "seasoning",
+              "tea_coffee",
+              "bottled_alcohol",
+              "canned_alcohol",
+              "medicine",
+              "supplement",
+              "face_mask",
+              "skincare",
+              "makeup",
+              "bath_hair",
+              "apparel",
+              "shoes",
+              "bag_wallet",
+              "accessory",
+              "luxury_goods",
+              "figure_plush",
+              "stationery_goods",
+              "electronics_appliance",
+              "other_product"
+            ],
+            "type": "string"
+          },
           "status": {
             "description": "pending: still to buy; skipped: decided not to buy.",
             "enum": [
@@ -912,26 +1005,9 @@
       "name": "create_shopping_item"
     },
     {
-      "description": "Change a shopping item. Only what you pass changes; null clears price, currency, detail or paidPrice; categories and eventIds replace the whole list. Moving it off \"bought\" clears what was paid. Passing what it already has writes nothing. Quotes and photos are only changed in the app.",
+      "description": "Change a shopping item. Only what you pass changes; null clears price, currency, detail or paidPrice; eventIds replaces the whole list; productType replaces the type. Moving it off \"bought\" clears what was paid. Passing what it already has writes nothing. Quotes and photos are only changed in the app.",
       "inputSchema": {
         "properties": {
-          "categories": {
-            "description": "Categories, in order. An item can have several.",
-            "items": {
-              "enum": [
-                "drugstore",
-                "clothing",
-                "souvenir",
-                "food",
-                "luxury",
-                "electronics",
-                "goods",
-                "other"
-              ],
-              "type": "string"
-            },
-            "type": "array"
-          },
           "currency": {
             "description": "ISO 4217 code of the price, e.g. JPY. Default: the currency the user picked in the app.",
             "type": "string"
@@ -968,6 +1044,38 @@
           "private": {
             "description": "Only matters on a shared trip: private items are not shown to the others. New items are private.",
             "type": "boolean"
+          },
+          "productType": {
+            "description": "What kind of product it is: exactly one of the 26 types. Each belongs to one big category (souvenir, food, drugstore, clothing, luxury, goods, electronics, other). other_product when none fits.",
+            "enum": [
+              "cookie",
+              "wagashi",
+              "cake_dessert",
+              "chocolate_candy",
+              "charm_badge",
+              "savory_snack",
+              "instant_meal",
+              "seasoning",
+              "tea_coffee",
+              "bottled_alcohol",
+              "canned_alcohol",
+              "medicine",
+              "supplement",
+              "face_mask",
+              "skincare",
+              "makeup",
+              "bath_hair",
+              "apparel",
+              "shoes",
+              "bag_wallet",
+              "accessory",
+              "luxury_goods",
+              "figure_plush",
+              "stationery_goods",
+              "electronics_appliance",
+              "other_product"
+            ],
+            "type": "string"
           },
           "status": {
             "description": "pending: still to buy; skipped: decided not to buy.",
@@ -1433,7 +1541,7 @@
       "name": "delete_note"
     },
     {
-      "description": "List a trip's inspirations, newest first: things the user saved from other apps (a link, a piece of text, photos or files) that are not yet decided. Each shows its title, link and source, categories (image / place / text / link; one can be several, and link means it has a web address), event type, place, whether the user has read it, whether it is linked (it was turned into something in the trip that still exists and the user can see, listed under destinations), and whether it is private. Linked is worked out, not set: once everything it was turned into is deleted it is unlinked again. Filter like the app's filter bar: status (default all), categories (any of them) and types. Leave tripId out for the default trip.",
+      "description": "List a trip's inspirations, newest first: things the user saved from other apps (a link, a piece of text, photos or files) that are not yet decided. Each shows its title, link and source, categories (image / place / text / link; one can be several, and link means it has a web address), type (a place type such as market, or a product type written product.<key> such as product.chocolate_candy), place, whether the user has read it, whether it is linked (it was turned into something in the trip that still exists and the user can see, listed under destinations), and whether it is private. Linked is worked out, not set: once everything it was turned into is deleted it is unlinked again. Filter like the app's filter bar: status (default all), categories (any of them) and types. Leave tripId out for the default trip.",
       "inputSchema": {
         "properties": {
           "categories": {
@@ -1463,7 +1571,7 @@
             "type": "string"
           },
           "types": {
-            "description": "Only inspirations of these event types (one with no type chosen counts as other).",
+            "description": "Only inspirations of these types, place or product.<key> (one with no type chosen counts as other).",
             "items": {
               "enum": [
                 "sight",
@@ -1521,7 +1629,33 @@
                 "police",
                 "touristinfo",
                 "restroom",
-                "laundry"
+                "laundry",
+                "product.cookie",
+                "product.wagashi",
+                "product.cake_dessert",
+                "product.chocolate_candy",
+                "product.charm_badge",
+                "product.savory_snack",
+                "product.instant_meal",
+                "product.seasoning",
+                "product.tea_coffee",
+                "product.bottled_alcohol",
+                "product.canned_alcohol",
+                "product.medicine",
+                "product.supplement",
+                "product.face_mask",
+                "product.skincare",
+                "product.makeup",
+                "product.bath_hair",
+                "product.apparel",
+                "product.shoes",
+                "product.bag_wallet",
+                "product.accessory",
+                "product.luxury_goods",
+                "product.figure_plush",
+                "product.stationery_goods",
+                "product.electronics_appliance",
+                "product.other_product"
               ],
               "type": "string"
             },
@@ -1565,7 +1699,7 @@
             "type": "string"
           },
           "type": {
-            "description": "Event type. Leave it out and the app picks one when it reads the page.",
+            "description": "A place type (the event types, e.g. market, temple) for a place, or product.<key> (e.g. product.cookie) for something to buy. Leave it out and the app picks one when it reads the page.",
             "enum": [
               "sight",
               "dining",
@@ -1622,7 +1756,33 @@
               "police",
               "touristinfo",
               "restroom",
-              "laundry"
+              "laundry",
+              "product.cookie",
+              "product.wagashi",
+              "product.cake_dessert",
+              "product.chocolate_candy",
+              "product.charm_badge",
+              "product.savory_snack",
+              "product.instant_meal",
+              "product.seasoning",
+              "product.tea_coffee",
+              "product.bottled_alcohol",
+              "product.canned_alcohol",
+              "product.medicine",
+              "product.supplement",
+              "product.face_mask",
+              "product.skincare",
+              "product.makeup",
+              "product.bath_hair",
+              "product.apparel",
+              "product.shoes",
+              "product.bag_wallet",
+              "product.accessory",
+              "product.luxury_goods",
+              "product.figure_plush",
+              "product.stationery_goods",
+              "product.electronics_appliance",
+              "product.other_product"
             ],
             "type": "string"
           }
