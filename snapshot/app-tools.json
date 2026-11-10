@@ -297,9 +297,13 @@
       "name": "search_place"
     },
     {
-      "description": "Add an event to a trip's itinerary. Leave tripId out for the default trip. Kinds: a timed event (date or dayNumber, startTime, and endTime or durationMinutes; one hour by default), an all-day event (allDay: true, date or dayNumber, and endDate/endDayNumber for a span of days), or an unscheduled event (unscheduled: true; optional durationMinutes, optional day it belongs to). Day 1 is the trip's first day; a trip with undecided dates only takes dayNumber. Days must be inside the trip, as in the app's form. Times are HH:mm in the that day's time zone unless you pass eventTimeZone / endTimeZone (IANA), which records the event in that zone and reads the times there (a flight leaving Taipei and landing in Tokyo: eventTimeZone Asia/Taipei, endTimeZone Asia/Tokyo). An event that ends after midnight takes endDate/endDayNumber. Place: placeId from search_place (also fills the title and the type when you leave them out), or placeName for a name only (an address-looking name is located on the map, like typing it in the app). Leave type out and the app picks one from the title as its form does: the type it is sure of, else the place's category, else other (a title other than the place's name can differ from search_place's suggestedType; pass type to be sure).",
+      "description": "Add an event to a trip's itinerary. Leave tripId out for the default trip. Kinds: a timed event (date or dayNumber, startTime, and endTime or durationMinutes; one hour by default), an all-day event (allDay: true, date or dayNumber, and endDate/endDayNumber for a span of days), or an unscheduled event (unscheduled: true; optional durationMinutes, optional day it belongs to). Day 1 is the trip's first day; a trip with undecided dates only takes dayNumber. Days must be inside the trip, as in the app's form. Times are HH:mm in the that day's time zone unless you pass eventTimeZone / endTimeZone (IANA), which records the event in that zone and reads the times there (a flight leaving Taipei and landing in Tokyo: eventTimeZone Asia/Taipei, endTimeZone Asia/Tokyo). An event that ends after midnight takes endDate/endDayNumber. Place: placeId from search_place (also fills the title and the type when you leave them out; the app looks up its street address itself), or placeName for a name only (a name that is a single street address is located on the map and kept as its address, like typing it in the app). To give a place's street address yourself, pass it as address next to placeName (not with placeId): the app puts the place on the map by it and keeps it only if it finds that exact address, otherwise the place stays a name only. Leave type out and the app picks one from the title as its form does: the type it is sure of, else the place's category, else other (a title other than the place's name can differ from search_place's suggestedType; pass type to be sure).",
       "inputSchema": {
         "properties": {
+          "address": {
+            "description": "The place's street address, written as it is on the ground (the local language and order, e.g. 京都府京都市中京區錦小路通 609). With placeName (or alone, then it is also the name). The app finds that address on the map and keeps this exact text only if it does; otherwise the place keeps its name only. Not with placeId (its address is looked up by the app).",
+            "type": "string"
+          },
           "allDay": {
             "description": "true: an all-day event over one or more days.",
             "type": "boolean"
@@ -438,6 +442,10 @@
       "description": "Change an event. Pass eventId and only what changes; everything else stays as it is, and a call that changes nothing writes nothing. Same fields as create_event, plus clearPlace: true to remove the place and cancelled (true marks \"not going\": it stays on the calendar struck through and leaves the route; false brings it back). Times you pass are read in the trip's time zone unless you pass eventTimeZone / endTimeZone. Moving to another date keeps its times. Switch kinds with allDay or unscheduled (true or false). Its leg and closing leg stay; change those with set_leg / clear_leg.",
       "inputSchema": {
         "properties": {
+          "address": {
+            "description": "The place's street address, written as it is on the ground (the local language and order, e.g. 京都府京都市中京區錦小路通 609). With placeName (or alone, then it is also the name). The app finds that address on the map and keeps this exact text only if it does; otherwise the place keeps its name only. Not with placeId (its address is looked up by the app).",
+            "type": "string"
+          },
           "allDay": {
             "description": "true: an all-day event over one or more days.",
             "type": "boolean"
@@ -1820,7 +1828,7 @@
       "name": "set_inspiration_read"
     },
     {
-      "description": "Turn an inspiration into something in the trip, as the app's \"Add to…\" does; afterwards it is read and linked, and records where it went (it stays linked while that thing exists). It can be added again elsewhere. Destinations: event — a new event with its title, type, place, description and link, and its photos, files or page picture as attachments; with no time given it goes into the first free slot the app would pick (or the unscheduled list when none is free); or pass date/dayNumber with startTime and endTime or durationMinutes (that day's time zone), or unscheduled: true. note — a private note with its photos (or page picture), description and link. shopping — a private item to buy; needs a name or a picture. attachment — its link (as a link attachment), photos and files, plus a link's saved page picture, on the event eventId, or as the trip's key attachments without eventId; text only does not fit. marker — a map marker at its place, or at where its photos were taken; needs a place or a photo. One that does not fit the destination is refused with the reason. To-dos are not a destination.",
+      "description": "Turn an inspiration into something in the trip, as the app's \"Add to…\" does; afterwards it is read and linked, and records where it went (it stays linked while that thing exists). It can be added again elsewhere. Destinations: event — a new event with its title, type, place, description and link, and its photos, files or page picture as attachments; with no time given it goes into the first free slot the app would pick (or the unscheduled list when none is free); or pass date/dayNumber with startTime and endTime or durationMinutes (that day's time zone), or unscheduled: true. note — a private note with its photos (or page picture), description and link. shopping — a private item to buy; needs a name or a picture. attachment — its link (as a link attachment), photos and files, plus a link's saved page picture, on the event eventId, or as the trip's key attachments without eventId; text only does not fit. There is no map-marker destination. One that does not fit the destination is refused with the reason. To-dos are not a destination.",
       "inputSchema": {
         "properties": {
           "date": {
@@ -1838,8 +1846,7 @@
               "event",
               "note",
               "shopping",
-              "attachment",
-              "marker"
+              "attachment"
             ],
             "type": "string"
           },

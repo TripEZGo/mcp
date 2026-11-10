@@ -23,7 +23,9 @@ the user before writing that part any other way.
    - Confirm from the result that `timeZone` is the destination's (e.g. `Asia/Tokyo`).
 2. **Fixed points.** Flights (`eventTimeZone` / `endTimeZone` when the ends differ), the hotel (an all-day
    `lodging` / `hotel` event over the nights, `date` … `endDate`), timed tickets. A place the user named
-   themselves may go in by `placeName` without a search.
+   themselves may go in by `placeName` without a search. When the user gives its street address, pass that
+   too as `address` (local language and order, as written on the ground) — the app keeps it only if it finds
+   that exact address on the map. With `placeId` leave `address` out: the app looks the address up itself.
 3. **Each stop**, day by day, in time order: `create_event` with
    - `placeId` from `search_place` (re-run `search_place` if the link was reopened since you searched — ids last
      for one link);
