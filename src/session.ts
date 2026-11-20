@@ -24,6 +24,7 @@ import {
   toolFailure,
   toolText,
 } from "./protocol.js";
+import { TAKE_CANVAS_TOOL_NAME, withDownloadedCanvasFiles } from "./canvas.js";
 import { DEFAULT_UPLOAD_LIMIT_BYTES, LOCAL_TOOL_NAME, addAttachmentFromPath, localTool, uploadLimitFrom } from "./upload.js";
 
 export const CONNECT_TOOL_NAME = "connect";
@@ -66,6 +67,8 @@ export interface SessionBridgeOptions {
   /** Per-request timeout for `/mcp`, `connect` included. */
   timeoutMs?: number;
   uploadTimeoutMs?: number;
+  /** Where `take_canvas_batch`'s files are saved; defaults to a folder in the OS temp dir. */
+  canvasDir?: string;
   log?: (message: string) => void;
   /** Lets `connect` reach 127.0.0.0/8. Only tests that run a fake app on this machine set it; the CLI never does. */
   allowLoopback?: boolean;
@@ -347,7 +350,33 @@ export class SessionBridge {
     if (!response.ok && !bodies.some(isRpcMessage)) {
       return [resultLine(id, toolFailure(`The TripEZGo app answered HTTP ${response.status}: ${appErrorText(text)}`))];
     }
-    return bodies.map((body) => this.passBack(body, name, connection));
+    const passed = bodies.map((body) => this.passBack(body, name, connection));
+    if (name !== TAKE_CANVAS_TOOL_NAME) return passed;
+    return Promise.all(passed.map((line) => this.withCanvasFiles(line, connection)));
+  }
+
+  /** `take_canvas_batch` came back: save the batch's files on this computer and add their `localPath`s. */
+  private async withCanvasFiles(line: string, connection: Connection): Promise<string> {
+    let message: unknown;
+    try {
+      message = JSON.parse(line);
+    } catch {
+      return line;
+    }
+    if (!isObject(message) || !isObject(message.result) || message.result.isError === true) return line;
+    const content = message.result.content;
+    if (!Array.isArray(content)) return line;
+    for (const part of content) {
+      if (!isObject(part) || part.type !== "text" || typeof part.text !== "string") continue;
+      part.text = await withDownloadedCanvasFiles(part.text, {
+        baseUrl: connection.baseUrl,
+        token: connection.token,
+        fetch: this.options.fetch,
+        timeoutMs: this.options.uploadTimeoutMs,
+        rootDir: this.options.canvasDir,
+      });
+    }
+    return JSON.stringify(message);
   }
 
   private passBack(body: string, name: string, connection: Connection): string {

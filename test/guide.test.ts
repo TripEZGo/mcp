@@ -22,7 +22,7 @@ describe("loadGuide on the repo's skill", () => {
   });
 
   it("names the references as topics", () => {
-    expect(guide.topics).toEqual(["planning", "sources", "writing-to-the-app"]);
+    expect(guide.topics).toEqual(["canvas", "planning", "sources", "writing-to-the-app"]);
     expect(guide.topic("planning")).toBeTruthy();
     expect(guide.topic("nope")).toBeUndefined();
   });

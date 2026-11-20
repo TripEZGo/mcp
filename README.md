@@ -15,8 +15,9 @@ Requires [Node.js](https://nodejs.org) 18 or later. Run the line for your AI app
 | Claude Code | `npx -y github:TripEZGo/mcp install claude-code` |
 | Codex | `npx -y github:TripEZGo/mcp install codex` |
 | Claude Desktop | `npx -y github:TripEZGo/mcp install claude-desktop` |
+| Gemini CLI | `npx -y github:TripEZGo/mcp install gemini` |
 
-Then start a new Claude Code / Codex session, or **fully quit Claude Desktop and open it again**. Running the
+Then start a new Claude Code / Codex / Gemini CLI session, or **fully quit Claude Desktop and open it again**. Running the
 line again is harmless; installing for a second app keeps the first.
 
 What it does:
@@ -30,10 +31,20 @@ What it does:
     is kept.
   - Claude Desktop: a `tripezgo` entry in `claude_desktop_config.json` (macOS `~/Library/Application
     Support/Claude/`, Windows `%APPDATA%\Claude\`); other servers are kept.
-- Copies the planning skill to `~/.claude/skills/tripezgo` (Claude Code) or `~/.agents/skills/tripezgo`
-  (Codex). Claude Desktop gets the same guide from the server's `get_planning_guide` tool.
+  - Gemini CLI: a `tripezgo` entry under `mcpServers` in `~/.gemini/settings.json`; everything else in the file
+    is kept.
+- Copies the planning skill to `~/.claude/skills/tripezgo` (Claude Code), `~/.agents/skills/tripezgo`
+  (Codex) or `~/.gemini/skills/tripezgo` (Gemini CLI). Claude Desktop gets the same guide from the server's `get_planning_guide` tool.
 
 If you re-install Node.js somewhere else (a different nvm version, say), run the install line again.
+
+## Planning canvas
+
+When you send the cards on a trip's planning canvas to your computer AI from the app, the AI calls
+`take_canvas_batch` and `report_canvas_results`. The server downloads the batch's files (screenshots, documents,
+text files) from the phone into a private folder under the system temp directory and adds each file's
+`localPath` to what the AI sees; the next batch replaces them. Nothing is written to the app until you confirm
+the plan in the conversation.
 
 ## Connect
 
@@ -146,9 +157,10 @@ launchers pick it up on their next start.
 npx -y github:TripEZGo/mcp install claude-code
 npx -y github:TripEZGo/mcp install codex
 npx -y github:TripEZGo/mcp install claude-desktop
+npx -y github:TripEZGo/mcp install gemini
 ```
 
-裝完開新的 Claude Code／Codex 對話；Claude Desktop 要完全結束再重開。重跑無害。
+裝完開新的 Claude Code／Codex／Gemini CLI 對話；Claude Desktop 要完全結束再重開。重跑無害。
 
 **連線**：手機和電腦連同一個 Wi-Fi，在 TripEZGo 開**設定 › 用電腦 AI 編輯**（或**新增旅程 › 用電腦 AI 建立旅程**），
 把頁面上那句「連接 TripEZGo：IP:PORT，金鑰 …」複製貼到對話裡，AI 會自己連上。頁面要一直開著：鎖屏或切到別的 App

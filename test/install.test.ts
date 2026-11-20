@@ -392,3 +392,49 @@ describe("install claude-desktop", () => {
     expect(f.out.join("\n")).toMatch(/isn't valid JSON/);
   });
 });
+
+describe("install gemini", () => {
+  let f: Fixture;
+  beforeEach(async () => {
+    f = await fixture();
+  });
+  afterEach(async () => {
+    await rm(f.root, { recursive: true, force: true });
+  });
+
+  it("adds tripezgo to ~/.gemini/settings.json, keeping other servers and settings, and copies the skill to ~/.gemini/skills", async () => {
+    const dir = join(f.home, ".gemini");
+    await mkdir(dir, { recursive: true });
+    await writeFile(
+      join(dir, "settings.json"),
+      JSON.stringify({ mcpServers: { other: { command: "x" }, tripezgo: { command: "npx", args: ["old"] } }, theme: "dark" }),
+    );
+
+    expect(await runInstall(["gemini"], f.deps)).toBe(0);
+
+    const config = JSON.parse(await readFile(join(dir, "settings.json"), "utf8"));
+    expect(config.theme).toBe("dark");
+    expect(config.mcpServers.other).toEqual({ command: "x" });
+    expect(config.mcpServers.tripezgo).toEqual({ command: NODE, args: [join(f.home, ".tripezgo", "launcher.mjs")] });
+    expect(await readFile(join(dir, "skills", "tripezgo", "SKILL.md"), "utf8")).toBe("skill v0.2.0");
+    const installed = JSON.parse(await readFile(join(f.home, ".tripezgo", "config.json"), "utf8"));
+    expect(installed.clients.gemini.skillDir).toBe(join(dir, "skills", "tripezgo"));
+    expect(f.out.join("\n")).toMatch(/Gemini CLI/);
+    expect(f.calls).toEqual([]);
+  });
+
+  it("creates settings.json when there is none", async () => {
+    expect(await runInstall(["gemini"], f.deps)).toBe(0);
+    const config = JSON.parse(await readFile(join(f.home, ".gemini", "settings.json"), "utf8"));
+    expect(config.mcpServers.tripezgo.command).toBe(NODE);
+  });
+
+  it("refuses to overwrite a settings file it can't parse", async () => {
+    const dir = join(f.home, ".gemini");
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, "settings.json"), "{ not json");
+
+    expect(await runInstall(["gemini"], f.deps)).toBe(1);
+    expect(await readFile(join(dir, "settings.json"), "utf8")).toBe("{ not json");
+  });
+});

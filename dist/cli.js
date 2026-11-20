@@ -2,7 +2,7 @@
 
 // src/cli.ts
 import { homedir as homedir2 } from "node:os";
-import { join as join6 } from "node:path";
+import { join as join7 } from "node:path";
 
 // src/phoneTransport.ts
 import { createHmac } from "node:crypto";
@@ -113,7 +113,7 @@ function unauthorizedMessage() {
   return 'The TripEZGo app rejected the token (HTTP 401). The token only works while the "Connect computer AI" page that made it stays open; if you closed it, open the page again and copy the new command.';
 }
 function apiLevelMismatchMessage(appMessage) {
-  return "The TripEZGo app and this bridge (github:TripEZGo/mcp) speak different versions of the upload API" + (appMessage ? ` \u2014 the app says: ${appMessage}` : "") + ". Update TripEZGo from the App Store, and restart the AI app so the bridge updates itself (an install from before 0.2.0: run `npx -y github:TripEZGo/mcp install <claude-code|codex|claude-desktop>`), then try again.";
+  return "The TripEZGo app and this bridge (github:TripEZGo/mcp) speak different versions of the upload API" + (appMessage ? ` \u2014 the app says: ${appMessage}` : "") + ". Update TripEZGo from the App Store, and restart the AI app so the bridge updates itself (an install from before 0.2.0: run `npx -y github:TripEZGo/mcp install <claude-code|codex|claude-desktop|gemini>`), then try again.";
 }
 var CONNECT_HOWTO = 'Ask the user to open TripEZGo on their iPhone, go to the "Connect computer AI" page (\u9023\u63A5\u96FB\u8166 AI \u2014 Settings \u203A \u7528\u96FB\u8166 AI \u7DE8\u8F2F, or New trip \u203A \u7528\u96FB\u8166 AI \u5EFA\u7ACB\u65C5\u7A0B), keep it open, and paste the connect sentence it shows; it looks like \u300C\u9023\u63A5 TripEZGo\uFF1A192.168.1.23:8765\uFF0C\u91D1\u9470 abc123\u300D. Then call `connect` with the address and the key from that sentence.';
 function notConnectedMessage(tool) {
@@ -508,7 +508,7 @@ var Bridge = class {
 
 // src/config.ts
 var USAGE = `Usage:
-  npx -y github:TripEZGo/mcp install <claude-code|codex|claude-desktop>
+  npx -y github:TripEZGo/mcp install <claude-code|codex|claude-desktop|gemini>
       Install the TripEZGo MCP server and planning skill once; it updates itself.
   tripezgo-mcp
       Run the bridge on stdio. The AI connects with the sentence the iPhone shows
@@ -696,8 +696,8 @@ async function readInstallConfig(path) {
 }
 
 // src/install.ts
-var CLIENTS = ["claude-code", "codex", "claude-desktop"];
-var INSTALL_USAGE = "Usage: npx -y github:TripEZGo/mcp install <claude-code|codex|claude-desktop>";
+var CLIENTS = ["claude-code", "codex", "claude-desktop", "gemini"];
+var INSTALL_USAGE = "Usage: npx -y github:TripEZGo/mcp install <claude-code|codex|claude-desktop|gemini>";
 async function runInstall(args, deps) {
   const client = args[0];
   if (args.length !== 1 || !client || !CLIENTS.includes(client)) {
@@ -739,6 +739,13 @@ async function runInstall(args, deps) {
         if (result !== 0) return finish(deps, client, summary, result);
         break;
       }
+      case "gemini": {
+        const geminiHome = join4(deps.home, ".gemini");
+        const result = await upsertMcpServersJson(join4(geminiHome, "settings.json"), "Gemini CLI", deps, launcher, summary);
+        if (result !== 0) return finish(deps, client, summary, result);
+        skillDir = join4(geminiHome, "skills", "tripezgo");
+        break;
+      }
     }
     if (skillDir) {
       await replaceDir(join4(deps.packageRoot, "skills", "tripezgo"), skillDir, tag);
@@ -760,7 +767,8 @@ async function runInstall(args, deps) {
 var CLIENT_NAMES = {
   "claude-code": "Claude Code",
   codex: "Codex",
-  "claude-desktop": "Claude Desktop"
+  "claude-desktop": "Claude Desktop",
+  gemini: "Gemini CLI"
 };
 function finish(deps, client, summary, code) {
   deps.out(code === 0 ? `TripEZGo is installed for ${CLIENT_NAMES[client]}.` : `TripEZGo was NOT installed for ${CLIENT_NAMES[client]}.`);
@@ -839,6 +847,9 @@ async function installClaudeDesktop(deps, launcher, summary) {
     summary.push("Can't find Claude Desktop's settings folder (%APPDATA% is not set).");
     return 1;
   }
+  return upsertMcpServersJson(path, "Claude Desktop", deps, launcher, summary);
+}
+async function upsertMcpServersJson(path, clientName, deps, launcher, summary) {
   let config = {};
   let text;
   try {
@@ -861,7 +872,7 @@ async function installClaudeDesktop(deps, launcher, summary) {
   config.mcpServers = servers;
   await writeFileAtomic(path, `${JSON.stringify(config, null, 2)}
 `);
-  summary.push(`Claude Desktop MCP server "tripezgo": ${path}`);
+  summary.push(`${clientName} MCP server "tripezgo": ${path}`);
   return 0;
 }
 function claudeDesktopConfigPath(deps) {
@@ -990,6 +1001,66 @@ function loadAppToolSnapshot(root2, log2) {
     log2?.(`can't read ${SNAPSHOT_PATH} (${error.message}); listing only the local tools`);
   }
   return [];
+}
+
+// src/canvas.ts
+import { chmod, mkdir as mkdir3, mkdtemp, readdir, rm as rm3, writeFile as writeFile2 } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join as join6 } from "node:path";
+var TAKE_CANVAS_TOOL_NAME = "take_canvas_batch";
+var CANVAS_FILES_PREFIX = "/canvas/files/";
+var CANVAS_DIR_NAME = "tripezgo-canvas";
+var MAX_CANVAS_FILE_BYTES = 100 * 1024 * 1024;
+async function withDownloadedCanvasFiles(resultText, options) {
+  let parsed;
+  try {
+    parsed = JSON.parse(resultText);
+  } catch {
+    return resultText;
+  }
+  if (!isObject(parsed) || !Array.isArray(parsed.cards)) return resultText;
+  const files = parsed.cards.flatMap((card) => isObject(card) && Array.isArray(card.files) ? card.files.filter(isObject) : []);
+  if (files.length === 0) return resultText;
+  const root2 = options.rootDir ?? join6(tmpdir(), CANVAS_DIR_NAME);
+  await mkdir3(root2, { recursive: true, mode: 448 });
+  await chmod(root2, 448).catch(() => void 0);
+  for (const old of await readdir(root2).catch(() => [])) await rm3(join6(root2, old), { recursive: true, force: true });
+  const folder = await mkdtemp(join6(root2, "batch-"));
+  const doFetch = options.fetch ?? phoneFetch;
+  let index = 0;
+  for (const file of files) {
+    index += 1;
+    const path = typeof file.path === "string" ? file.path : "";
+    if (!path.startsWith(CANVAS_FILES_PREFIX) || path.includes("?") || path.includes("..")) {
+      file.downloadError = "The app gave no usable download path for this file.";
+      continue;
+    }
+    if (typeof file.byteCount === "number" && file.byteCount > MAX_CANVAS_FILE_BYTES) {
+      file.downloadError = `The file is larger than ${MAX_CANVAS_FILE_BYTES / (1024 * 1024)} MB, so it wasn't downloaded.`;
+      continue;
+    }
+    try {
+      const response = await doFetch(`${options.baseUrl}${path}`, {
+        method: "GET",
+        headers: { Authorization: `Bearer ${options.token}` },
+        signal: AbortSignal.timeout(options.timeoutMs ?? 12e4)
+      });
+      if (!response.ok) {
+        file.downloadError = `The app answered HTTP ${response.status}. Ask the user to send the cards again from the app, then call take_canvas_batch again.`;
+        continue;
+      }
+      const target = join6(folder, `${index}-${safeFileName(typeof file.name === "string" ? file.name : "file")}`);
+      await writeFile2(target, Buffer.from(await response.arrayBuffer()), { mode: 384 });
+      file.localPath = target;
+    } catch (error) {
+      file.downloadError = `Couldn't download this file from the phone: ${error.message}`;
+    }
+  }
+  return JSON.stringify(parsed);
+}
+function safeFileName(name) {
+  const cleaned = name.replace(/[\\/\0-\x1f:*?"<>|]/g, "_").replace(/^\.+/, "_").trim().slice(0, 120);
+  return cleaned === "" ? "file" : cleaned;
 }
 
 // src/session.ts
@@ -1239,7 +1310,32 @@ ${instructions}` : "")
     if (!response.ok && !bodies.some(isRpcMessage)) {
       return [resultLine(id, toolFailure(`The TripEZGo app answered HTTP ${response.status}: ${appErrorText(text)}`))];
     }
-    return bodies.map((body) => this.passBack(body, name, connection));
+    const passed = bodies.map((body) => this.passBack(body, name, connection));
+    if (name !== TAKE_CANVAS_TOOL_NAME) return passed;
+    return Promise.all(passed.map((line) => this.withCanvasFiles(line, connection)));
+  }
+  /** `take_canvas_batch` came back: save the batch's files on this computer and add their `localPath`s. */
+  async withCanvasFiles(line, connection) {
+    let message;
+    try {
+      message = JSON.parse(line);
+    } catch {
+      return line;
+    }
+    if (!isObject(message) || !isObject(message.result) || message.result.isError === true) return line;
+    const content = message.result.content;
+    if (!Array.isArray(content)) return line;
+    for (const part of content) {
+      if (!isObject(part) || part.type !== "text" || typeof part.text !== "string") continue;
+      part.text = await withDownloadedCanvasFiles(part.text, {
+        baseUrl: connection.baseUrl,
+        token: connection.token,
+        fetch: this.options.fetch,
+        timeoutMs: this.options.uploadTimeoutMs,
+        rootDir: this.options.canvasDir
+      });
+    }
+    return JSON.stringify(message);
   }
   passBack(body, name, connection) {
     let parsed;
@@ -1394,7 +1490,7 @@ try {
     log(`${version} started; waiting for the AI to connect`);
     const bridge = new SessionBridge({
       appTools: loadAppToolSnapshot(root, log),
-      guide: loadGuide(join6(root, SKILL_PATH)),
+      guide: loadGuide(join7(root, SKILL_PATH)),
       version,
       log
     });

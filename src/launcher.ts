@@ -47,7 +47,7 @@ const picked = await prepareVersion({
 if (!picked) {
   log(
     "no TripEZGo bridge is cached and the download failed. Connect to the internet and restart the AI app, " +
-      "or run: npx -y github:TripEZGo/mcp install <claude-code|codex|claude-desktop>",
+      "or run: npx -y github:TripEZGo/mcp install <claude-code|codex|claude-desktop|gemini>",
   );
   process.exit(1);
 }

@@ -5,7 +5,7 @@ export interface BridgeConfig {
 }
 
 export const USAGE = `Usage:
-  npx -y github:TripEZGo/mcp install <claude-code|codex|claude-desktop>
+  npx -y github:TripEZGo/mcp install <claude-code|codex|claude-desktop|gemini>
       Install the TripEZGo MCP server and planning skill once; it updates itself.
   tripezgo-mcp
       Run the bridge on stdio. The AI connects with the sentence the iPhone shows

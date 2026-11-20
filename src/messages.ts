@@ -47,7 +47,7 @@ export function apiLevelMismatchMessage(appMessage: string | undefined): string 
     "The TripEZGo app and this bridge (github:TripEZGo/mcp) speak different versions of the upload API" +
     (appMessage ? ` — the app says: ${appMessage}` : "") +
     ". Update TripEZGo from the App Store, and restart the AI app so the bridge updates itself " +
-    "(an install from before 0.2.0: run `npx -y github:TripEZGo/mcp install <claude-code|codex|claude-desktop>`), then try again."
+    "(an install from before 0.2.0: run `npx -y github:TripEZGo/mcp install <claude-code|codex|claude-desktop|gemini>`), then try again."
   );
 }
 

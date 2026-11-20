@@ -5,10 +5,10 @@ import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { type InstallConfig, readInstallConfig, replaceDir, writeFileAtomic } from "./fsutil.js";
 
-export const CLIENTS = ["claude-code", "codex", "claude-desktop"] as const;
+export const CLIENTS = ["claude-code", "codex", "claude-desktop", "gemini"] as const;
 export type Client = (typeof CLIENTS)[number];
 
-export const INSTALL_USAGE = "Usage: npx -y github:TripEZGo/mcp install <claude-code|codex|claude-desktop>";
+export const INSTALL_USAGE = "Usage: npx -y github:TripEZGo/mcp install <claude-code|codex|claude-desktop|gemini>";
 
 export interface RunResult {
   code: number;
@@ -76,6 +76,14 @@ export async function runInstall(args: readonly string[], deps: InstallDeps): Pr
         if (result !== 0) return finish(deps, client, summary, result);
         break;
       }
+      case "gemini": {
+        // Gemini CLI: user-scope MCP servers live in ~/.gemini/settings.json (`mcpServers`), user skills in ~/.gemini/skills.
+        const geminiHome = join(deps.home, ".gemini");
+        const result = await upsertMcpServersJson(join(geminiHome, "settings.json"), "Gemini CLI", deps, launcher, summary);
+        if (result !== 0) return finish(deps, client, summary, result);
+        skillDir = join(geminiHome, "skills", "tripezgo");
+        break;
+      }
     }
 
     if (skillDir) {
@@ -101,6 +109,7 @@ const CLIENT_NAMES: Record<Client, string> = {
   "claude-code": "Claude Code",
   codex: "Codex",
   "claude-desktop": "Claude Desktop",
+  gemini: "Gemini CLI",
 };
 
 function finish(deps: InstallDeps, client: Client, summary: string[], code: number): number {
@@ -195,6 +204,17 @@ async function installClaudeDesktop(deps: InstallDeps, launcher: string, summary
     summary.push("Can't find Claude Desktop's settings folder (%APPDATA% is not set).");
     return 1;
   }
+  return upsertMcpServersJson(path, "Claude Desktop", deps, launcher, summary);
+}
+
+/** Puts `mcpServers.tripezgo` (command, args) into a JSON settings file, keeping everything else in it. */
+async function upsertMcpServersJson(
+  path: string,
+  clientName: string,
+  deps: InstallDeps,
+  launcher: string,
+  summary: string[],
+): Promise<number> {
   let config: Record<string, unknown> = {};
   let text: string | undefined;
   try {
@@ -219,7 +239,7 @@ async function installClaudeDesktop(deps: InstallDeps, launcher: string, summary
   servers.tripezgo = { command: deps.nodePath, args: [launcher] };
   config.mcpServers = servers;
   await writeFileAtomic(path, `${JSON.stringify(config, null, 2)}\n`);
-  summary.push(`Claude Desktop MCP server "tripezgo": ${path}`);
+  summary.push(`${clientName} MCP server "tripezgo": ${path}`);
   return 0;
 }
 

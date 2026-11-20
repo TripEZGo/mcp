@@ -616,11 +616,11 @@
       "name": "delete_event"
     },
     {
-      "description": "Set how the traveller gets to an event: the leg into eventId (the event you travel TO). It starts from the event before it on the same day, or from fromEventId when you pass one (needed for an all-day event, e.g. the day's closing hotel). Pass only what changes; the rest of an existing leg stays. mode: idle (free time, not travelling), walking, driving, cycling, transit or other. transitKind (bus, train, ferry, airplane) and runs (scheduled departures) only apply to transit; avoidsHighways only to driving. durationMinutes is the travel time the user knows (0 clears it and it reads back as null; the app estimates one from the map otherwise). routeUrl must be an http(s) link.",
+      "description": "Set how the traveller gets to an event: the leg into eventId (the event you travel TO). It starts from the event before it on the same day, or from fromEventId when you pass one (needed for an all-day event, e.g. the day's closing hotel). Pass only what changes; the rest of an existing leg stays. mode: idle (free time, not travelling), walking, driving, cycling (riding a bicycle), motorcycle (riding a motorbike), transit or other. transitKind (bus, train, cableCar, ferry, airplane; cableCar has no map estimate, enter the time; transit without a transitKind means bus) and runs (scheduled departures) only apply to transit; avoidsHighways only to driving and motorcycle (a motorcycle leg avoids highways unless you pass false). durationMinutes is the travel time the user knows (0 clears it and it reads back as null; the app estimates one from the map otherwise). Changing mode, transitKind or avoidsHighways without durationMinutes clears the old time so the app estimates it again. routeUrl must be an http(s) link.",
       "inputSchema": {
         "properties": {
           "avoidsHighways": {
-            "description": "Driving only.",
+            "description": "Driving and motorcycle only. Motorcycle defaults to true.",
             "type": "boolean"
           },
           "durationMinutes": {
@@ -642,6 +642,7 @@
               "walking",
               "driving",
               "cycling",
+              "motorcycle",
               "transit",
               "other"
             ],
@@ -693,6 +694,7 @@
             "enum": [
               "bus",
               "train",
+              "cableCar",
               "ferry",
               "airplane"
             ],
@@ -1469,11 +1471,11 @@
       "name": "get_note"
     },
     {
-      "description": "Write a new note in the trip. title is required; markdown is the content. Markdown subset, one line per paragraph: \"## \" a heading line, \"### \" a second-level heading line, \"- \" a list item, any other line plain text (start it with \"\\\" if it would otherwise look like one of those). Notes have no check items: \"- [ ] \" / \"- [x] \" is refused — make a to-do with create_todo instead. A photo is a line \"[image:<id>]\". A mention (the app's @name link to an event or a shopping item of this trip) is \"[mention:event:<eventId>|<name>]\" or \"[mention:shoppingItem:<itemId>|<name>]\" inside a line, with \"\\\" before any \"]\" or \"\\\" in the name; to add one use an id from list_events or list_shopping_items. Bold and italics are not expressed; lines you leave unchanged keep theirs. A new note is private unless isPrivate is false. Photos cannot be added from here.",
+      "description": "Write a new note in the trip. title is required; markdown is the content. Markdown subset, one line per paragraph: \"## \" a heading line, \"### \" a second-level heading line, \"- \" a list item, any other line plain text (start it with \"\\\" if it would otherwise look like one of those). Notes have no check items: \"- [ ] \" / \"- [x] \" is refused — make a to-do with create_todo instead. A photo is a line \"[image:<id>]\". A mention (the app's @name link to an event or a shopping item of this trip) is \"[mention:event:<eventId>|<name>]\" or \"[mention:shoppingItem:<itemId>|<name>]\" inside a line, with \"\\\" before any \"]\" or \"\\\" in the name; to add one use an id from list_events or list_shopping_items. Bold and italics are not expressed; lines you leave unchanged keep theirs. A new note is shared with the trip's other members when the trip is shared with others, and private otherwise, unless you pass isPrivate. Photos cannot be added from here.",
       "inputSchema": {
         "properties": {
           "isPrivate": {
-            "description": "Only the user sees it. Default true.",
+            "description": "true: only the user sees it; false: shared with the trip's members. Default: false on a trip shared with others, true otherwise.",
             "type": "boolean"
           },
           "markdown": {
@@ -1549,7 +1551,7 @@
       "name": "delete_note"
     },
     {
-      "description": "List a trip's inspirations, newest first: things the user saved from other apps (a link, a piece of text, photos or files) that are not yet decided. Each shows its title, link and source, categories (image / place / text / link; one can be several, and link means it has a web address), type (a place type such as market, or a product type written product.<key> such as product.chocolate_candy), place, whether the user has read it, whether it is linked (it was turned into something in the trip that still exists and the user can see, listed under destinations), and whether it is private. Linked is worked out, not set: once everything it was turned into is deleted it is unlinked again. Filter like the app's filter bar: status (default all), categories (any of them) and types. Leave tripId out for the default trip.",
+      "description": "List a trip's inspirations, newest first: things the user saved from other apps (a link, a piece of text, photos or files) that are not yet decided. Each shows its title, link and source, categories (image / place / text / link; one can be several, and link means it has a web address), type (a place type such as market, or a product type written product.<key> such as product.chocolate_candy), place, whether the user has read it, the folder it belongs to when it was imported from a Google Maps list (folder: the folder's name; left out for the rest), whether it is linked (it was turned into something in the trip that still exists and the user can see, listed under destinations), and whether it is private. Linked is worked out, not set: once everything it was turned into is deleted it is unlinked again. Filter like the app's filter bar: status (default all), categories (any of them) and types. Leave tripId out for the default trip.",
       "inputSchema": {
         "properties": {
           "categories": {
@@ -1695,12 +1697,16 @@
       "name": "get_inspiration"
     },
     {
-      "description": "Save a new inspiration in a trip, the way the app's \"add inspiration\" sheet does: content is a link or a piece of text. Text with a web link in it saves that link and keeps the whole text as its description; text without one saves the text (first line as title). It is saved as read, not linked, private. The app fetches the page's title, picture and place, and picks a type when none is given, in the background a moment later. Photos and files cannot be added here.",
+      "description": "Save a new inspiration in a trip, the way the app's \"add inspiration\" sheet does: content is a link or a piece of text. Text with a web link in it saves that link and keeps the whole text as its description; text without one saves the text (first line as title). It is saved as read, not linked, and shared with the trip's other members when the trip is shared with others, private otherwise (unless you pass isPrivate). The app fetches the page's title, picture and place, and picks a type when none is given, in the background a moment later. Photos and files cannot be added here.",
       "inputSchema": {
         "properties": {
           "content": {
             "description": "A link, or text (a link inside it is picked up).",
             "type": "string"
+          },
+          "isPrivate": {
+            "description": "true: only the user sees it; false: shared with the trip's members. Default: false on a trip shared with others, true otherwise.",
+            "type": "boolean"
           },
           "tripId": {
             "description": "Trip id from list_trips. Optional.",
@@ -1887,6 +1893,58 @@
         "type": "object"
       },
       "name": "add_inspiration_to"
+    },
+    {
+      "description": "Take the batch of cards the user sent from the planning canvas of the trip open on their phone. Takes no arguments: only one canvas is connected at a time. Returns the trip id (tripId), the cards that are waiting (cards: cardId, kind, an optional note from the user, and files, each with a name, mimeType, byteCount and a path to download with GET <path> on this link), and the cards that already carry a stamp (alreadyStamped, with the events they were planned into). Screenshots and files are the original files; text, pages (with the page text the app fetched) and inspirations come as text files; an inspiration's photos are separate files. Taking does not mark anything done: report each card with report_canvas_results once you have planned it. A batch can be taken once; the user sends it again by opening the paste sheet in the app. Rules: plan only what is on the canvas, never recommend places, leave gaps empty, and ask the user to confirm in your own conversation before writing with the other tools.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "take_canvas_batch"
+    },
+    {
+      "description": "Report what you did with each card you took with take_canvas_batch, after you wrote the events. results is a list of { cardId, result, eventIds }: result \"planned\" (eventIds: the ids of the events you created or changed for this card, at least one), \"nothingToPlan\" (you read it and there was nothing to plan), or \"unreadable\" (you could not read its content). planned and nothingToPlan mark the card done on the phone; unreadable is counted, and a card that is unreadable twice is skipped from then on. A card you do not report stays unmarked and is sent again next time. A card whose content the user changed after you took it is not marked. Returns what the app did with each card.",
+      "inputSchema": {
+        "properties": {
+          "results": {
+            "description": "One entry per card.",
+            "items": {
+              "properties": {
+                "cardId": {
+                  "description": "cardId from take_canvas_batch.",
+                  "type": "string"
+                },
+                "eventIds": {
+                  "description": "Required for planned: the events planned for this card (ids from list_events or create_event).",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "result": {
+                  "enum": [
+                    "planned",
+                    "nothingToPlan",
+                    "unreadable"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cardId",
+                "result"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "type": "object"
+      },
+      "name": "report_canvas_results"
     }
   ]
 }
