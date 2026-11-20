@@ -43,8 +43,9 @@ conversation:
   | 日本語 | TripEZGo に接続：192.168.1.23:8765、キー abc123 |
   | 한국어 | TripEZGo 연결: 192.168.1.23:8765, 키 abc123 |
 - **A TripEZGo tool answers "Not connected"**, or the user asks for anything in TripEZGo before connecting: ask
-  the user to open TripEZGo on the iPhone › Settings › 用電腦 AI 編輯 (the "Connect computer AI" page; for a new
-  trip, New trip › 用電腦 AI 建立旅程), keep that page open, and paste the sentence it shows. Then `connect`.
+  the user to open **TripEZGo MCP** in TripEZGo on the iPhone (the AI menu on the home screen, or the AI row of a
+  trip's planning canvas; for a new trip, New trip › 透過 TripEZGo MCP 建立旅程). Older TripEZGo versions call it
+  Settings › 用電腦 AI 編輯 ("Connect computer AI"). Keep that page open, and paste the sentence it shows. Then `connect`.
 - **A tool says the connection ended** (the page was closed or reopened): ask for the sentence again and call
   `connect` with the new one. Calling `connect` again always replaces the old connection.
 - **Can't reach the app**: the phone must stay on that page with TripEZGo in the foreground, on the same Wi-Fi

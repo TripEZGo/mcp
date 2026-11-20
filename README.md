@@ -49,8 +49,8 @@ the plan in the conversation.
 ## Connect
 
 1. Put the iPhone and the computer on the **same Wi-Fi**.
-2. In TripEZGo open **Settings › 用電腦 AI 編輯** (or **New trip › 用電腦 AI 建立旅程**). The "Connect computer
-   AI" page shows a sentence like
+2. In TripEZGo open **TripEZGo MCP** (the AI menu on the home screen, or **New trip › 透過 TripEZGo MCP 建立旅程**;
+   older versions call it **Settings › 用電腦 AI 編輯**). That page shows a sentence like
 
    ```
    連接 TripEZGo：192.168.1.23:8765，金鑰 abc123…
@@ -149,7 +149,7 @@ launchers pick it up on their next start.
 
 ## 繁體中文
 
-這個 repo 是 TripEZGo iPhone App「連接電腦 AI」功能的電腦端：裝一次就好，之後自動更新，設定裡不放 IP、port、金鑰。
+這個 repo 是 TripEZGo iPhone App「TripEZGo MCP」功能（舊版叫「連接電腦 AI」）的電腦端：裝一次就好，之後自動更新，設定裡不放 IP、port、金鑰。
 
 **安裝**（需要 Node.js 18 以上），在終端機跑你用的那一個：
 
@@ -162,7 +162,7 @@ npx -y github:TripEZGo/mcp install gemini
 
 裝完開新的 Claude Code／Codex／Gemini CLI 對話；Claude Desktop 要完全結束再重開。重跑無害。
 
-**連線**：手機和電腦連同一個 Wi-Fi，在 TripEZGo 開**設定 › 用電腦 AI 編輯**（或**新增旅程 › 用電腦 AI 建立旅程**），
+**連線**：手機和電腦連同一個 Wi-Fi，在 TripEZGo 開 **TripEZGo MCP**（主頁 AI 選單，或**新增旅程 › 透過 TripEZGo MCP 建立旅程**；舊版叫**設定 › 用電腦 AI 編輯**），
 把頁面上那句「連接 TripEZGo：IP:PORT，金鑰 …」複製貼到對話裡，AI 會自己連上。頁面要一直開著：鎖屏或切到別的 App
 會暫停，回來自動接上；關掉頁面就中斷、金鑰作廢，下次貼新的那句。AI 能讀寫 App 裡**所有**旅程。
 
