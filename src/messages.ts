@@ -13,7 +13,7 @@ export function unreachableMessage(baseUrl: string, cause: unknown, wording: Wor
   const detail = cause instanceof Error ? describeCause(cause) : String(cause);
   return (
     `Can't reach the TripEZGo app at ${baseUrl} (${detail}). ` +
-    `On the iPhone, keep the "Connect computer AI" page (連接電腦 AI) open with TripEZGo in the foreground, ` +
+    `On the iPhone, keep the "TripEZGo MCP" page (older versions: 用電腦 AI 編輯) open with TripEZGo in the foreground, ` +
     `and make sure the phone and this computer are on the same Wi-Fi.` +
     (wording === "sentence"
       ? " If that page now shows a different address or a new connect sentence (the Wi-Fi changed, or the page " +
@@ -29,7 +29,7 @@ export function tlsHandshakeMessage(baseUrl: string, cause: Error, wording: Word
     `Couldn't set up the encrypted connection to the TripEZGo app at ${baseUrl} (${describeCause(cause)}). ` +
     "Either TripEZGo on the iPhone is too old for this bridge (the bridge only talks TLS with a key-derived " +
     "secret, never plain HTTP), or the key is wrong. Ask the user to update TripEZGo from the App Store, reopen the " +
-    '"Connect computer AI" page (連接電腦 AI), and ' +
+    '"TripEZGo MCP" page (older versions: 用電腦 AI 編輯), and ' +
     (wording === "sentence" ? "paste the fresh connect sentence it shows, then call `connect` again." : "copy the new command.")
   );
 }
@@ -37,7 +37,7 @@ export function tlsHandshakeMessage(baseUrl: string, cause: Error, wording: Word
 export function unauthorizedMessage(): string {
   return (
     "The TripEZGo app rejected the token (HTTP 401). The token only works while the " +
-    '"Connect computer AI" page that made it stays open; if you closed it, open the page again and ' +
+    '"TripEZGo MCP" page that made it stays open; if you closed it, open the page again and ' +
     "copy the new command."
   );
 }
@@ -53,8 +53,8 @@ export function apiLevelMismatchMessage(appMessage: string | undefined): string 
 
 /** Where the connect sentence comes from, and what it looks like. Said the same way everywhere. */
 export const CONNECT_HOWTO =
-  'Ask the user to open TripEZGo on their iPhone, go to the "Connect computer AI" page (連接電腦 AI — ' +
-  "Settings › 用電腦 AI 編輯, or New trip › 用電腦 AI 建立旅程), keep it open, and paste the connect sentence it " +
+  'Ask the user to open TripEZGo on their iPhone, go to the "TripEZGo MCP" page (TripEZGo MCP; older versions: 用電腦 AI 編輯 — ' +
+  "the AI menu on the home screen, or New trip › 透過 TripEZGo MCP 建立旅程; older: Settings › 用電腦 AI 編輯), keep it open, and paste the connect sentence it " +
   "shows; it looks like 「連接 TripEZGo：192.168.1.23:8765，金鑰 abc123」. Then call `connect` with the address " +
   "and the key from that sentence.";
 
@@ -64,7 +64,7 @@ export function notConnectedMessage(tool: string): string {
 
 export function connectUnauthorizedMessage(): string {
   return (
-    'The TripEZGo app rejected that key (HTTP 401). A key only works while the "Connect computer AI" page ' +
+    'The TripEZGo app rejected that key (HTTP 401). A key only works while the "TripEZGo MCP" page ' +
     "that showed it stays open; reopening the page makes a new one. Ask the user to open the page and paste " +
     "the connect sentence it shows now, then call `connect` again."
   );
@@ -72,7 +72,7 @@ export function connectUnauthorizedMessage(): string {
 
 export function connectionLostMessage(status: number): string {
   return (
-    `The TripEZGo app no longer accepts this connection (HTTP ${status}): the "Connect computer AI" page was ` +
+    `The TripEZGo app no longer accepts this connection (HTTP ${status}): the "TripEZGo MCP" page was ` +
     "closed or reopened, and that ends the old key. Ask the user to open the page on the iPhone and paste " +
     "the connect sentence it shows now, then call `connect` again."
   );
@@ -81,7 +81,7 @@ export function connectionLostMessage(status: number): string {
 export function unsupportedToolMessage(tool: string, appVersion: string | undefined): string {
   return (
     `The TripEZGo app on the iPhone${appVersion ? ` (version ${appVersion})` : ""} doesn't have ${tool} yet. ` +
-    'Ask the user to update TripEZGo from the App Store, reopen the "Connect computer AI" page, and paste ' +
+    'Ask the user to update TripEZGo from the App Store, reopen the "TripEZGo MCP" page, and paste ' +
     "the new connect sentence; then call `connect` again and retry."
   );
 }
@@ -99,7 +99,7 @@ export function unsupportedArgumentsMessage(
     `${accepted.length > 0 ? accepted.map((name) => `\`${name}\``).join(", ") : "(no arguments)"}. ` +
     `Call ${tool} again using only those arguments (the older format). ` +
     "If the user needs the newer format, they can update TripEZGo from the App Store, reopen the " +
-    '"Connect computer AI" page, and paste the new connect sentence.'
+    '"TripEZGo MCP" page, and paste the new connect sentence.'
   );
 }
 

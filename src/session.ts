@@ -277,7 +277,7 @@ export class SessionBridge {
     const instructions = typeof result.instructions === "string" ? result.instructions.trim() : "";
     return toolText(
       `Connected to the TripEZGo app${connection.appVersion ? ` ${connection.appVersion}` : ""} at ${baseUrl}. ` +
-        "It stays connected while the Connect computer AI page is open on the iPhone." +
+        "It stays connected while the TripEZGo MCP page is open on the iPhone." +
         (instructions ? `\n\nThe app's instructions:\n\n${instructions}` : ""),
     );
   }
@@ -476,7 +476,7 @@ export function connectTool(): Tool {
     title: "Connect to the TripEZGo app",
     description:
       "Connect to the TripEZGo app on the user's iPhone. Call this when the user pastes the connect sentence " +
-      `from the app's Connect computer AI page, in any of the app's languages: ${SENTENCE_EXAMPLES}. ` +
+      `from the app's TripEZGo MCP page (older versions: 用電腦 AI 編輯), in any of the app's languages: ${SENTENCE_EXAMPLES}. ` +
       "address is the IP:PORT part, token is the key. Calling it again replaces the previous connection. Every " +
       "other TripEZGo tool needs a connection first.",
     inputSchema: {

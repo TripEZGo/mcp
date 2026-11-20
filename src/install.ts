@@ -123,7 +123,7 @@ function finish(deps: InstallDeps, client: Client, summary: string[], code: numb
       deps.out(`Start a new ${CLIENT_NAMES[client]} session to pick it up.`);
     }
     deps.out(
-      'To connect: on the iPhone open TripEZGo › Settings › 用電腦 AI 編輯 ("Connect computer AI") and paste the ' +
+      'To connect: on the iPhone open TripEZGo MCP (older versions: Settings › 用電腦 AI 編輯) and paste the ' +
         "sentence it shows (連接 TripEZGo：…，金鑰 …) into the conversation.",
     );
     deps.out("Updates install themselves each time the AI app starts the server. Re-running this command is harmless.");

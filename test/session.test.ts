@@ -158,7 +158,7 @@ describe("SessionBridge before connecting", () => {
 
     expect(reply.result.isError).toBe(true);
     expect(reply.result.content[0].text).toMatch(/Not connected/);
-    expect(reply.result.content[0].text).toMatch(/Connect computer AI/);
+    expect(reply.result.content[0].text).toMatch(/TripEZGo MCP/);
     expect(reply.result.content[0].text).toMatch(/connect/);
   });
 

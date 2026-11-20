@@ -104,33 +104,33 @@ var phoneFetch = ((input, init = {}) => {
 function unreachableMessage(baseUrl, cause, wording = "command") {
   if (cause instanceof TlsHandshakeError) return tlsHandshakeMessage(baseUrl, cause, wording);
   const detail = cause instanceof Error ? describeCause(cause) : String(cause);
-  return `Can't reach the TripEZGo app at ${baseUrl} (${detail}). On the iPhone, keep the "Connect computer AI" page (\u9023\u63A5\u96FB\u8166 AI) open with TripEZGo in the foreground, and make sure the phone and this computer are on the same Wi-Fi.` + (wording === "sentence" ? " If that page now shows a different address or a new connect sentence (the Wi-Fi changed, or the page was reopened), ask the user to copy the latest connect sentence from the iPhone and paste it again, then call `connect` with it." : "");
+  return `Can't reach the TripEZGo app at ${baseUrl} (${detail}). On the iPhone, keep the "TripEZGo MCP" page (older versions: \u7528\u96FB\u8166 AI \u7DE8\u8F2F) open with TripEZGo in the foreground, and make sure the phone and this computer are on the same Wi-Fi.` + (wording === "sentence" ? " If that page now shows a different address or a new connect sentence (the Wi-Fi changed, or the page was reopened), ask the user to copy the latest connect sentence from the iPhone and paste it again, then call `connect` with it." : "");
 }
 function tlsHandshakeMessage(baseUrl, cause, wording = "command") {
-  return `Couldn't set up the encrypted connection to the TripEZGo app at ${baseUrl} (${describeCause(cause)}). Either TripEZGo on the iPhone is too old for this bridge (the bridge only talks TLS with a key-derived secret, never plain HTTP), or the key is wrong. Ask the user to update TripEZGo from the App Store, reopen the "Connect computer AI" page (\u9023\u63A5\u96FB\u8166 AI), and ` + (wording === "sentence" ? "paste the fresh connect sentence it shows, then call `connect` again." : "copy the new command.");
+  return `Couldn't set up the encrypted connection to the TripEZGo app at ${baseUrl} (${describeCause(cause)}). Either TripEZGo on the iPhone is too old for this bridge (the bridge only talks TLS with a key-derived secret, never plain HTTP), or the key is wrong. Ask the user to update TripEZGo from the App Store, reopen the "TripEZGo MCP" page (older versions: \u7528\u96FB\u8166 AI \u7DE8\u8F2F), and ` + (wording === "sentence" ? "paste the fresh connect sentence it shows, then call `connect` again." : "copy the new command.");
 }
 function unauthorizedMessage() {
-  return 'The TripEZGo app rejected the token (HTTP 401). The token only works while the "Connect computer AI" page that made it stays open; if you closed it, open the page again and copy the new command.';
+  return 'The TripEZGo app rejected the token (HTTP 401). The token only works while the "TripEZGo MCP" page that made it stays open; if you closed it, open the page again and copy the new command.';
 }
 function apiLevelMismatchMessage(appMessage) {
   return "The TripEZGo app and this bridge (github:TripEZGo/mcp) speak different versions of the upload API" + (appMessage ? ` \u2014 the app says: ${appMessage}` : "") + ". Update TripEZGo from the App Store, and restart the AI app so the bridge updates itself (an install from before 0.2.0: run `npx -y github:TripEZGo/mcp install <claude-code|codex|claude-desktop|gemini>`), then try again.";
 }
-var CONNECT_HOWTO = 'Ask the user to open TripEZGo on their iPhone, go to the "Connect computer AI" page (\u9023\u63A5\u96FB\u8166 AI \u2014 Settings \u203A \u7528\u96FB\u8166 AI \u7DE8\u8F2F, or New trip \u203A \u7528\u96FB\u8166 AI \u5EFA\u7ACB\u65C5\u7A0B), keep it open, and paste the connect sentence it shows; it looks like \u300C\u9023\u63A5 TripEZGo\uFF1A192.168.1.23:8765\uFF0C\u91D1\u9470 abc123\u300D. Then call `connect` with the address and the key from that sentence.';
+var CONNECT_HOWTO = 'Ask the user to open TripEZGo on their iPhone, go to the "TripEZGo MCP" page (TripEZGo MCP; older versions: \u7528\u96FB\u8166 AI \u7DE8\u8F2F \u2014 the AI menu on the home screen, or New trip \u203A \u900F\u904E TripEZGo MCP \u5EFA\u7ACB\u65C5\u7A0B; older: Settings \u203A \u7528\u96FB\u8166 AI \u7DE8\u8F2F), keep it open, and paste the connect sentence it shows; it looks like \u300C\u9023\u63A5 TripEZGo\uFF1A192.168.1.23:8765\uFF0C\u91D1\u9470 abc123\u300D. Then call `connect` with the address and the key from that sentence.';
 function notConnectedMessage(tool) {
   return `Not connected to the TripEZGo app yet, so ${tool} can't run. ${CONNECT_HOWTO} After that, call ${tool} again.`;
 }
 function connectUnauthorizedMessage() {
-  return 'The TripEZGo app rejected that key (HTTP 401). A key only works while the "Connect computer AI" page that showed it stays open; reopening the page makes a new one. Ask the user to open the page and paste the connect sentence it shows now, then call `connect` again.';
+  return 'The TripEZGo app rejected that key (HTTP 401). A key only works while the "TripEZGo MCP" page that showed it stays open; reopening the page makes a new one. Ask the user to open the page and paste the connect sentence it shows now, then call `connect` again.';
 }
 function connectionLostMessage(status) {
-  return `The TripEZGo app no longer accepts this connection (HTTP ${status}): the "Connect computer AI" page was closed or reopened, and that ends the old key. Ask the user to open the page on the iPhone and paste the connect sentence it shows now, then call \`connect\` again.`;
+  return `The TripEZGo app no longer accepts this connection (HTTP ${status}): the "TripEZGo MCP" page was closed or reopened, and that ends the old key. Ask the user to open the page on the iPhone and paste the connect sentence it shows now, then call \`connect\` again.`;
 }
 function unsupportedToolMessage(tool, appVersion) {
-  return `The TripEZGo app on the iPhone${appVersion ? ` (version ${appVersion})` : ""} doesn't have ${tool} yet. Ask the user to update TripEZGo from the App Store, reopen the "Connect computer AI" page, and paste the new connect sentence; then call \`connect\` again and retry.`;
+  return `The TripEZGo app on the iPhone${appVersion ? ` (version ${appVersion})` : ""} doesn't have ${tool} yet. Ask the user to update TripEZGo from the App Store, reopen the "TripEZGo MCP" page, and paste the new connect sentence; then call \`connect\` again and retry.`;
 }
 function unsupportedArgumentsMessage(tool, appVersion, rejected, accepted) {
   const names = rejected.map((name) => `\`${name}\``).join(", ");
-  return `The TripEZGo app on the iPhone${appVersion ? ` (version ${appVersion})` : ""} doesn't accept ${rejected.length === 1 ? "the argument" : "the arguments"} ${names} for ${tool}, so nothing was sent and nothing changed. This app takes only: ${accepted.length > 0 ? accepted.map((name) => `\`${name}\``).join(", ") : "(no arguments)"}. Call ${tool} again using only those arguments (the older format). If the user needs the newer format, they can update TripEZGo from the App Store, reopen the "Connect computer AI" page, and paste the new connect sentence.`;
+  return `The TripEZGo app on the iPhone${appVersion ? ` (version ${appVersion})` : ""} doesn't accept ${rejected.length === 1 ? "the argument" : "the arguments"} ${names} for ${tool}, so nothing was sent and nothing changed. This app takes only: ${accepted.length > 0 ? accepted.map((name) => `\`${name}\``).join(", ") : "(no arguments)"}. Call ${tool} again using only those arguments (the older format). If the user needs the newer format, they can update TripEZGo from the App Store, reopen the "TripEZGo MCP" page, and paste the new connect sentence.`;
 }
 function describeCause(error) {
   if (error instanceof TlsHandshakeError) return error.cause?.message ?? error.message;
@@ -781,7 +781,7 @@ function finish(deps, client, summary, code) {
       deps.out(`Start a new ${CLIENT_NAMES[client]} session to pick it up.`);
     }
     deps.out(
-      'To connect: on the iPhone open TripEZGo \u203A Settings \u203A \u7528\u96FB\u8166 AI \u7DE8\u8F2F ("Connect computer AI") and paste the sentence it shows (\u9023\u63A5 TripEZGo\uFF1A\u2026\uFF0C\u91D1\u9470 \u2026) into the conversation.'
+      "To connect: on the iPhone open TripEZGo MCP (older versions: Settings \u203A \u7528\u96FB\u8166 AI \u7DE8\u8F2F) and paste the sentence it shows (\u9023\u63A5 TripEZGo\uFF1A\u2026\uFF0C\u91D1\u9470 \u2026) into the conversation."
     );
     deps.out("Updates install themselves each time the AI app starts the server. Re-running this command is harmless.");
   }
@@ -1240,7 +1240,7 @@ var SessionBridge = class {
     this.options.log?.(`connected to ${baseUrl} (TripEZGo ${connection.appVersion ?? "?"})`);
     const instructions = typeof result.instructions === "string" ? result.instructions.trim() : "";
     return toolText(
-      `Connected to the TripEZGo app${connection.appVersion ? ` ${connection.appVersion}` : ""} at ${baseUrl}. It stays connected while the Connect computer AI page is open on the iPhone.` + (instructions ? `
+      `Connected to the TripEZGo app${connection.appVersion ? ` ${connection.appVersion}` : ""} at ${baseUrl}. It stays connected while the TripEZGo MCP page is open on the iPhone.` + (instructions ? `
 
 The app's instructions:
 
@@ -1411,7 +1411,7 @@ function connectTool() {
   return {
     name: CONNECT_TOOL_NAME,
     title: "Connect to the TripEZGo app",
-    description: `Connect to the TripEZGo app on the user's iPhone. Call this when the user pastes the connect sentence from the app's Connect computer AI page, in any of the app's languages: ${SENTENCE_EXAMPLES}. address is the IP:PORT part, token is the key. Calling it again replaces the previous connection. Every other TripEZGo tool needs a connection first.`,
+    description: `Connect to the TripEZGo app on the user's iPhone. Call this when the user pastes the connect sentence from the app's TripEZGo MCP page (older versions: \u7528\u96FB\u8166 AI \u7DE8\u8F2F), in any of the app's languages: ${SENTENCE_EXAMPLES}. address is the IP:PORT part, token is the key. Calling it again replaces the previous connection. Every other TripEZGo tool needs a connection first.`,
     inputSchema: {
       type: "object",
       properties: {

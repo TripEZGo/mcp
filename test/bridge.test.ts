@@ -204,7 +204,7 @@ describe("Bridge forwarding", () => {
     const reply = JSON.parse(out[0]);
     expect(reply.id).toBe(10);
     expect(reply.error.message).toMatch(/token/);
-    expect(reply.error.message).toMatch(/Connect computer AI/);
+    expect(reply.error.message).toMatch(/TripEZGo MCP/);
   });
 
   it("answers a parse error without calling the app", async () => {
@@ -225,7 +225,7 @@ describe("Bridge when the app is not reachable", () => {
     const reply = JSON.parse(out[0]);
     expect(reply.id).toBe("a");
     expect(reply.error.message).toContain(baseUrl);
-    expect(reply.error.message).toMatch(/Connect computer AI/);
+    expect(reply.error.message).toMatch(/TripEZGo MCP/);
     expect(reply.error.message).toMatch(/same Wi-Fi/);
     // Older app builds show a command, not a connect sentence.
     expect(reply.error.message).not.toMatch(/connect sentence/);
