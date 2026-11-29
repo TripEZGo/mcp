@@ -38,7 +38,7 @@
       "name": "search_trip_place"
     },
     {
-      "description": "Create a new trip. Give it a name and either startDate + endDate (YYYY-MM-DD) or, when the dates are not decided yet, dayCount (1-300). A trip lasts 1 to 300 days. Every day has its own place and time zone: prefer days, one entry per day in day order (its length equals the number of days), each { placeId from search_trip_place, timeZone? }. A day without a placeId is refused, and the error lists which days. timeZone is { mode: followPlace | followPhone | custom, timeZone: IANA id for custom }; leave it out and the day follows its place (the phone when the place has no single zone). For compatibility with older instructions, a single placeId (or placeName) with an optional timeZone, without days, means every day has that place and zone; passing both days and those is refused. The new trip becomes the default for calls without tripId, and the trip the phone shows. The free plan holds 3 trips; when they are used up this fails and the user has to upgrade to Premium in the app on their phone.",
+      "description": "Create a new trip. Give it a name and either startDate + endDate (YYYY-MM-DD) or, when the dates are not decided yet, dayCount (1-300). A trip lasts 1 to 300 days. Every day has its own place and time zone: prefer days, one entry per day in day order (its length equals the number of days), each { placeId from search_trip_place, timeZone? }. A day without a placeId is refused, and the error lists which days. timeZone is { mode: followPlace | followPhone | custom, timeZone: IANA id for custom }; leave it out and the day follows its place (the phone when the place has no single zone). For compatibility with older instructions, a single placeId (or placeName) with an optional timeZone, without days, means every day has that place and zone; passing both days and those is refused. The new trip becomes the default for calls without tripId, and the trip the phone shows. When the connected planning canvas is the draft of a new trip, its cards and conversation move to the created trip. The free plan holds 3 trips; when they are used up this fails and the user has to upgrade to Premium in the app on their phone.",
       "inputSchema": {
         "properties": {
           "dayCount": {
@@ -231,15 +231,20 @@
       "name": "update_trip"
     },
     {
-      "description": "List a trip's events (the itinerary), day by day, with the leg (how you travel there) into each one. Times are HH:mm in the time zone of the day the event is on (each timed event carries it as timeZone; the trip's days list them too), as the app shows them; an event recorded in another time zone (a flight) also carries its own recorded times. Leave tripId out for the default trip. from / to (YYYY-MM-DD, inclusive) narrow it to those dates; unscheduled events without a day are only listed when neither is given. Each event has: id, title, type, kind (timed, allDay or unscheduled), date and dayNumber (day 1 is the first day), startTime/endTime with a dayOffset when they fall on another calendar day, place, notes (the description, in Markdown), cancelled, todoCount, attachmentCount, leg (into this event: fromEventId, mode, minutes, note…) and closingLeg (from this event to the day's closing all-day event).",
+      "description": "List a trip's events (the itinerary), day by day, with the leg (how you travel there) into each one. Times are HH:mm in the time zone of the day the event is on (each timed event carries it as timeZone; the trip's days list them too), as the app shows them; an event recorded in another time zone (a flight) also carries its own recorded times. Leave tripId out for the default trip. from / to (inclusive) narrow it: each is a date YYYY-MM-DD or a day number (1 is the first day; use day numbers when the trip's dates are undecided); unscheduled events without a day are only listed when neither is given. Each event has: id, title, type, kind (timed, allDay or unscheduled), date and dayNumber (day 1 is the first day), startTime/endTime with a dayOffset when they fall on another calendar day, place, notes (the description, in Markdown), cancelled, todoCount, attachmentCount, leg (into this event: fromEventId, mode, minutes, note…) and closingLeg (from this event to the day's closing all-day event). The result also carries total (how many events match from / to) and offset. A long list is cut after a whole event and says so in truncated, with nextOffset: ask again with the same arguments plus offset set to that number to get the next events. offset skips that many events of the matching list (default 0).",
       "inputSchema": {
         "properties": {
           "from": {
-            "description": "First date to list, YYYY-MM-DD. Optional.",
+            "description": "First day to list: YYYY-MM-DD or a day number. Optional.",
             "type": "string"
           },
+          "offset": {
+            "description": "Skip this many events of the matching list, in the order returned. Use the nextOffset of a truncated result to get the rest. Default 0. Optional.",
+            "minimum": 0,
+            "type": "integer"
+          },
           "to": {
-            "description": "Last date to list, YYYY-MM-DD. Optional.",
+            "description": "Last day to list: YYYY-MM-DD or a day number. Optional.",
             "type": "string"
           },
           "tripId": {
@@ -1895,7 +1900,7 @@
       "name": "add_inspiration_to"
     },
     {
-      "description": "Take the batch of cards the user sent from the planning canvas of the trip open on their phone. Takes no arguments: only one canvas is connected at a time. Returns the trip id (tripId), the cards that are waiting (cards: cardId, kind, an optional note from the user, and files, each with a name, mimeType, byteCount and a path to download with GET <path> on this link), and the cards that already carry a stamp (alreadyStamped, with the events they were planned into). Screenshots and files are the original files; text, pages (with the page text the app fetched) and inspirations come as text files; an inspiration's photos are separate files. Taking does not mark anything done: report each card with report_canvas_results once you have planned it. A batch can be taken once; the user sends it again by opening the paste sheet in the app. Rules: plan only what is on the canvas, never recommend places, leave gaps empty, and ask the user to confirm in your own conversation before writing with the other tools.",
+      "description": "Read the planning canvas that is connected to this link: the canvas of the trip open on the user's phone, or the draft canvas of a trip that does not exist yet. Takes no arguments: only one canvas is connected at a time. The canvas is read fresh on every call, so call it again whenever you need the current state. Returns tripId (null while the canvas is the draft of a trip that is not created yet: plan it, then create_trip, and the draft canvas and its conversation move to the new trip), isDraft, and every card on the canvas: cardId, kind, an optional note from the user, stamp (none: not planned yet; done: planned; skipped: the app could not read it), eventIds (the events the card was planned into that still exist) and files, each with a name, mimeType, byteCount and a path to download with GET <path> on this link. Cards that carry a stamp come with their content too. Screenshots and files are the original files; text, pages (with the page text the app fetched) and inspirations come as text files; an inspiration's photos are separate files. Taking does not mark anything done: report each card with report_canvas_results once you have planned it. Plan the cards whose stamp is none, unless the user asks about the others. Rules: plan only what is on the canvas, never recommend places, leave gaps empty, and ask the user to confirm in your own conversation before writing with the other tools.",
       "inputSchema": {
         "properties": {},
         "type": "object"
@@ -1903,7 +1908,7 @@
       "name": "take_canvas_batch"
     },
     {
-      "description": "Report what you did with each card you took with take_canvas_batch, after you wrote the events. results is a list of { cardId, result, eventIds }: result \"planned\" (eventIds: the ids of the events you created or changed for this card, at least one), \"nothingToPlan\" (you read it and there was nothing to plan), or \"unreadable\" (you could not read its content). planned and nothingToPlan mark the card done on the phone; unreadable is counted, and a card that is unreadable twice is skipped from then on. A card you do not report stays unmarked and is sent again next time. A card whose content the user changed after you took it is not marked. Returns what the app did with each card.",
+      "description": "Report what you did with each card you took with take_canvas_batch, after you wrote the events. results is a list of { cardId, result, eventIds }: result \"planned\" (eventIds: the ids of the events you created or changed for this card, at least one), \"nothingToPlan\" (you read it and there was nothing to plan), or \"unreadable\" (you could not read its content). planned and nothingToPlan mark the card done on the phone; unreadable marks nothing and tells the user in the conversation on the phone that the card could not be read. A card you do not report stays unmarked. A card whose content the user changed after you took it is not marked. Returns what the app did with each card.",
       "inputSchema": {
         "properties": {
           "results": {
@@ -1945,6 +1950,155 @@
         "type": "object"
       },
       "name": "report_canvas_results"
+    },
+    {
+      "description": "List the app's settings switches with their current values (isOn; null when the app cannot read it). canChange tells whether you may change a switch with change_setting. A switch you cannot change (it asks for a system permission, an account or cloud data, or its parent switch is off, or it needs Premium) carries reason and settingsPage: tell the user to open that page in the app's Settings.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "list_settings"
+    },
+    {
+      "description": "Turn one of the app's settings switches on or off. The phone asks the user first. Name the switch the way the user says it, or pass the id from list_settings. If the name matches several switches or none, nothing is changed and the answer says what to ask the user. Switches that ask for a system permission, an account or cloud data are not changeable here: the answer tells you which Settings page to send the user to.",
+      "inputSchema": {
+        "properties": {
+          "isOn": {
+            "description": "true to turn it on, false to turn it off.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "The switch's name as shown in Settings, or its id from list_settings.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "isOn"
+        ],
+        "type": "object"
+      },
+      "name": "change_setting"
+    },
+    {
+      "description": "The weather for one day at one place. Within the next 10 days it is a forecast; further ahead it is the average of past years (only high, low and chance of rain); a past day is what happened. Two ways to say where: a day of a trip (tripId optional, plus dayNumber or date; the day's own place is used, and a day without a place is refused), or any place (latitude and longitude from search_place or search_trip_place, plus date; placeName and timeZone optional). Temperatures are °C. It can be unavailable when the weather service is switched off or does not answer: then say so; never guess the weather.",
+      "inputSchema": {
+        "properties": {
+          "date": {
+            "description": "YYYY-MM-DD. A day of the trip when no latitude is given, otherwise the day at the place.",
+            "type": "string"
+          },
+          "dayNumber": {
+            "description": "A day of the trip (day 1 is the first day).",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "latitude": {
+            "description": "For any place. Pass with longitude and date.",
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "placeName": {
+            "description": "Optional name to show for the place.",
+            "type": "string"
+          },
+          "timeZone": {
+            "description": "Optional IANA time zone of the place (the day is read in it). Default: the phone's.",
+            "type": "string"
+          },
+          "tripId": {
+            "description": "Trip id from list_trips. Optional; for a day of a trip.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_weather"
+    },
+    {
+      "description": "List a trip's shared travel companions (id, name, contact, status pending/accepted/left, isOwner, colour) and the sharing settings: whether to-dos and attachments are shared, and whether the trip is read-only for companions. Only the trip's author can see this; a companion's call is refused. A trip that is not shared has no companions.",
+      "inputSchema": {
+        "properties": {
+          "tripId": {
+            "description": "Trip id from list_trips. Optional.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "list_members"
+    },
+    {
+      "description": "Change a trip's shared travel companions. Only the trip's author may: a companion's call is refused. The phone asks the user first. action is one of: invite (contact: an email or a phone number; a name alone is not enough, ask the user for it), remove (member), rename (member, name), set_colour (member, colour), set_scope (shareTodos and/or shareFiles: whether to-dos and attachments are shared with companions), set_read_only (readOnly). member is the companion's name, contact or id from list_members; if it matches several or none, nothing is changed and the answer says what to ask. start_sharing and stop_sharing are not available here: tell the user to open the trip's members page in Settings.",
+      "inputSchema": {
+        "properties": {
+          "action": {
+            "enum": [
+              "invite",
+              "remove",
+              "rename",
+              "set_colour",
+              "set_scope",
+              "set_read_only",
+              "start_sharing",
+              "stop_sharing"
+            ],
+            "type": "string"
+          },
+          "colour": {
+            "description": "set_colour: a colour key (the answer lists the valid ones).",
+            "type": "string"
+          },
+          "contact": {
+            "description": "invite: the companion's email or phone number.",
+            "type": "string"
+          },
+          "member": {
+            "description": "remove, rename, set_colour: the companion's name, contact or id.",
+            "type": "string"
+          },
+          "name": {
+            "description": "rename: the new name.",
+            "type": "string"
+          },
+          "readOnly": {
+            "description": "set_read_only: companions can only look.",
+            "type": "boolean"
+          },
+          "shareFiles": {
+            "description": "set_scope: share the trip's attachments with companions.",
+            "type": "boolean"
+          },
+          "shareTodos": {
+            "description": "set_scope: share the trip's to-dos with companions.",
+            "type": "boolean"
+          },
+          "tripId": {
+            "description": "Trip id from list_trips. Optional.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "manage_members"
+    },
+    {
+      "description": "Make the trip's share PDF with the share page's default selections (you cannot change what goes into it) and return it as a file to download from this link (GET the given path with the same bearer token). message is a fixed sentence: pass it on to the user as it is. If the user wants images for a social post or custom content, it tells them to use the Share button at the top right of the trip. Takes a few seconds; the app must stay in the foreground.",
+      "inputSchema": {
+        "properties": {
+          "tripId": {
+            "description": "Trip id from list_trips. Optional.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "share_trip_pdf"
     }
   ]
 }

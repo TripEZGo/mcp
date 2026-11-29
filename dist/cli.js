@@ -1026,41 +1026,63 @@ async function withDownloadedCanvasFiles(resultText, options) {
   await chmod(root2, 448).catch(() => void 0);
   for (const old of await readdir(root2).catch(() => [])) await rm3(join6(root2, old), { recursive: true, force: true });
   const folder = await mkdtemp(join6(root2, "batch-"));
-  const doFetch = options.fetch ?? phoneFetch;
   let index = 0;
   for (const file of files) {
     index += 1;
-    const path = typeof file.path === "string" ? file.path : "";
-    if (!path.startsWith(CANVAS_FILES_PREFIX) || path.includes("?") || path.includes("..")) {
-      file.downloadError = "The app gave no usable download path for this file.";
-      continue;
-    }
-    if (typeof file.byteCount === "number" && file.byteCount > MAX_CANVAS_FILE_BYTES) {
-      file.downloadError = `The file is larger than ${MAX_CANVAS_FILE_BYTES / (1024 * 1024)} MB, so it wasn't downloaded.`;
-      continue;
-    }
-    try {
-      const response = await doFetch(`${options.baseUrl}${path}`, {
-        method: "GET",
-        headers: { Authorization: `Bearer ${options.token}` },
-        signal: AbortSignal.timeout(options.timeoutMs ?? 12e4)
-      });
-      if (!response.ok) {
-        file.downloadError = `The app answered HTTP ${response.status}. Ask the user to send the cards again from the app, then call take_canvas_batch again.`;
-        continue;
-      }
-      const target = join6(folder, `${index}-${safeFileName(typeof file.name === "string" ? file.name : "file")}`);
-      await writeFile2(target, Buffer.from(await response.arrayBuffer()), { mode: 384 });
-      file.localPath = target;
-    } catch (error) {
-      file.downloadError = `Couldn't download this file from the phone: ${error.message}`;
-    }
+    await downloadFile(file, folder, index, CANVAS_FILES_PREFIX, options);
   }
   return JSON.stringify(parsed);
 }
 function safeFileName(name) {
   const cleaned = name.replace(/[\\/\0-\x1f:*?"<>|]/g, "_").replace(/^\.+/, "_").trim().slice(0, 120);
   return cleaned === "" ? "file" : cleaned;
+}
+async function downloadFile(file, folder, index, prefix, options) {
+  const path = typeof file.path === "string" ? file.path : "";
+  if (!path.startsWith(prefix) || path.includes("?") || path.includes("..")) {
+    file.downloadError = "The app gave no usable download path for this file.";
+    return;
+  }
+  if (typeof file.byteCount === "number" && file.byteCount > MAX_CANVAS_FILE_BYTES) {
+    file.downloadError = `The file is larger than ${MAX_CANVAS_FILE_BYTES / (1024 * 1024)} MB, so it wasn't downloaded.`;
+    return;
+  }
+  const doFetch = options.fetch ?? phoneFetch;
+  try {
+    const response = await doFetch(`${options.baseUrl}${path}`, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${options.token}` },
+      signal: AbortSignal.timeout(options.timeoutMs ?? 12e4)
+    });
+    if (!response.ok) {
+      file.downloadError = `The app answered HTTP ${response.status}. Ask the user to try again from the app, then call the tool again.`;
+      return;
+    }
+    const target = join6(folder, `${index}-${safeFileName(typeof file.name === "string" ? file.name : typeof file.fileName === "string" ? file.fileName : "file")}`);
+    await writeFile2(target, Buffer.from(await response.arrayBuffer()), { mode: 384 });
+    file.localPath = target;
+  } catch (error) {
+    file.downloadError = `Couldn't download this file from the phone: ${error.message}`;
+  }
+}
+var SHARE_TRIP_PDF_TOOL_NAME = "share_trip_pdf";
+var SHARE_FILES_PREFIX = "/share/files/";
+var SHARE_DIR_NAME = "tripezgo-share";
+async function withDownloadedSharedFile(resultText, options) {
+  let parsed;
+  try {
+    parsed = JSON.parse(resultText);
+  } catch {
+    return resultText;
+  }
+  if (!isObject(parsed) || typeof parsed.path !== "string") return resultText;
+  const root2 = options.rootDir ?? join6(tmpdir(), SHARE_DIR_NAME);
+  await mkdir3(root2, { recursive: true, mode: 448 });
+  await chmod(root2, 448).catch(() => void 0);
+  for (const old of await readdir(root2).catch(() => [])) await rm3(join6(root2, old), { recursive: true, force: true });
+  const folder = await mkdtemp(join6(root2, "share-"));
+  await downloadFile(parsed, folder, 1, SHARE_FILES_PREFIX, options);
+  return JSON.stringify(parsed);
 }
 
 // src/session.ts
@@ -1311,11 +1333,11 @@ ${instructions}` : "")
       return [resultLine(id, toolFailure(`The TripEZGo app answered HTTP ${response.status}: ${appErrorText(text)}`))];
     }
     const passed = bodies.map((body) => this.passBack(body, name, connection));
-    if (name !== TAKE_CANVAS_TOOL_NAME) return passed;
-    return Promise.all(passed.map((line) => this.withCanvasFiles(line, connection)));
+    if (name !== TAKE_CANVAS_TOOL_NAME && name !== SHARE_TRIP_PDF_TOOL_NAME) return passed;
+    return Promise.all(passed.map((line) => this.withCanvasFiles(line, connection, name)));
   }
-  /** `take_canvas_batch` came back: save the batch's files on this computer and add their `localPath`s. */
-  async withCanvasFiles(line, connection) {
+  /** `take_canvas_batch` or `share_trip_pdf` came back: save its files on this computer and add their `localPath`s. */
+  async withCanvasFiles(line, connection, name) {
     let message;
     try {
       message = JSON.parse(line);
@@ -1327,12 +1349,13 @@ ${instructions}` : "")
     if (!Array.isArray(content)) return line;
     for (const part of content) {
       if (!isObject(part) || part.type !== "text" || typeof part.text !== "string") continue;
-      part.text = await withDownloadedCanvasFiles(part.text, {
+      const share = name === SHARE_TRIP_PDF_TOOL_NAME;
+      part.text = await (share ? withDownloadedSharedFile : withDownloadedCanvasFiles)(part.text, {
         baseUrl: connection.baseUrl,
         token: connection.token,
         fetch: this.options.fetch,
         timeoutMs: this.options.uploadTimeoutMs,
-        rootDir: this.options.canvasDir
+        rootDir: share ? this.options.shareDir : this.options.canvasDir
       });
     }
     return JSON.stringify(message);

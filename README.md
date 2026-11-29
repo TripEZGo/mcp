@@ -46,6 +46,12 @@ text files) from the phone into a private folder under the system temp directory
 `localPath` to what the AI sees; the next batch replaces them. Nothing is written to the app until you confirm
 the plan in the conversation.
 
+## Share PDF
+
+`share_trip_pdf` makes the trip's share PDF on the phone. The server downloads it into a private folder under the
+system temp directory and adds its `localPath` to the result; the next PDF replaces it. The app must stay open in
+the foreground while it is made.
+
 ## Connect
 
 1. Put the iPhone and the computer on the **same Wi-Fi**.
