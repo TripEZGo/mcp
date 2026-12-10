@@ -22,7 +22,8 @@ export interface FakeReply {
   body?: string;
 }
 
-export type FakeHandler = (request: RecordedRequest) => FakeReply;
+/** May return a promise to hold the HTTP answer back (a request the app keeps pending, like a delete's countdown). */
+export type FakeHandler = (request: RecordedRequest) => FakeReply | Promise<FakeReply>;
 
 /**
  * A stand-in for the iPhone app's listener: HTTP over TLS 1.2 + PSK (derived from `key`, like the app), records every
@@ -46,7 +47,7 @@ export class FakeApp {
       (req, res) => {
       const chunks: Buffer[] = [];
       req.on("data", (chunk: Buffer) => chunks.push(chunk));
-      req.on("end", () => {
+      req.on("end", async () => {
         const url = new URL(req.url ?? "/", "http://fake");
         const recorded: RecordedRequest = {
           method: req.method ?? "",
@@ -57,7 +58,7 @@ export class FakeApp {
           tls: { protocol: (req.socket as TLSSocket).getProtocol(), cipher: (req.socket as TLSSocket).getCipher().name },
         };
         this.requests.push(recorded);
-        const reply = this.handler(recorded);
+        const reply = await this.handler(recorded);
         res.writeHead(reply.status, reply.headers ?? {});
         res.end(reply.body ?? "");
       });
