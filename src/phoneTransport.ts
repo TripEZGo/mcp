@@ -25,7 +25,7 @@ function pskClientOptions(connectionKey: string) {
   };
 }
 
-/** The TCP connection came up but TLS did not: the phone's TripEZGo is too old (plain HTTP) or the key is wrong. */
+/** The TCP connection came up but TLS did not: the device's TripEZGo is too old (plain HTTP) or the key is wrong. */
 export class TlsHandshakeError extends Error {
   constructor(cause: unknown) {
     super(`TLS handshake failed: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
@@ -51,7 +51,7 @@ function agentFor(connectionKey: string): Agent {
 
 /**
  * `fetch` for the phone: always TLS 1.2 + PSK, never plaintext. The PSK comes from the `Authorization: Bearer <key>`
- * header every request to the phone already carries. The URL's scheme is ignored. Resolves with a normal `Response`
+ * header every request to the device already carries. The URL's scheme is ignored. Resolves with a normal `Response`
  * (the body is read whole); a handshake failure rejects with `TlsHandshakeError`.
  */
 export const phoneFetch = ((input: string | URL | Request, init: RequestInit = {}): Promise<Response> => {

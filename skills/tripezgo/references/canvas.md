@@ -2,7 +2,7 @@
 
 Read this when the user says they sent the cards on a trip's planning canvas to you (the TripEZGo app's
 canvas: screenshots, files, text, web pages, inspirations), or asks you to plan what is on it. The user opened the
-canvas on the phone, chose **TripEZGo MCP**, and pasted the connect sentence; `connect` first if you aren't connected.
+canvas on the device, chose **TripEZGo MCP**, and pasted the connect sentence; `connect` first if you aren't connected.
 
 ## Take, plan, report
 
@@ -19,12 +19,12 @@ canvas on the phone, chose **TripEZGo MCP**, and pasted the connect sentence; `c
    `list_notes`, `list_todos`, `list_shopping_items`, `list_markers`, `list_attachments`. Don't plan what is already
    there, and don't redo cards in `alreadyStamped`.
 4. **Plan, then show the user what you will write, in this conversation, and wait for their confirmation.** The
-   phone shows no preview. Write with the ordinary tools (`create_event`, `set_leg`, …), following
+   device shows no preview. Write with the ordinary tools (`create_event`, `set_leg`, …), following
    [`writing-to-the-app.md`](writing-to-the-app.md).
 5. **`report_canvas_results` once**, after writing, with one entry per card: `{ cardId, result, eventIds }` where
    `result` is `planned` (with the ids of the events you created or changed for it, at least one),
    `nothingToPlan` (you read it; nothing to plan) or `unreadable` (you couldn't read it). Planned and
-   nothingToPlan mark the card done on the phone. A card unreadable twice is skipped from then on. A card you
+   nothingToPlan mark the card done on the device. A card unreadable twice is skipped from then on. A card you
    don't report stays unmarked and is sent again next time. A card the user edited after you took it isn't marked.
 
 ## Rules

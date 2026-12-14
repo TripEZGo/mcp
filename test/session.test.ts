@@ -272,7 +272,7 @@ describe("SessionBridge connect", () => {
     expect(reply.result.isError).toBe(true);
     expect(reply.result.content[0].text).toMatch(/same Wi-Fi/);
     // The phone may have moved to another Wi-Fi or reopened the page: the address in hand is stale.
-    expect(reply.result.content[0].text).toMatch(/copy the latest connect sentence from the iPhone and paste it again/);
+    expect(reply.result.content[0].text).toMatch(/copy the latest connect sentence from the iPhone or iPad and paste it again/);
   });
 
   it("forgets the connection when an upload is refused with 401", async () => {

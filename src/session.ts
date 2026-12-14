@@ -50,11 +50,11 @@ const SENTENCE_EXAMPLES = CONNECT_SENTENCE_TEMPLATES.map(
 ).join(" / ");
 
 export const INSTRUCTIONS =
-  "TripEZGo is a travel-planning iPhone app. These tools reach the app on the user's iPhone over the local " +
+  "TripEZGo is a travel-planning iPhone and iPad app. These tools reach the app on the user's iPhone or iPad over the local " +
   "Wi-Fi, after you connect to it. When the user pastes a connect sentence — in any of the app's languages: " +
   `${SENTENCE_EXAMPLES} — call \`connect\` right away with that address (IP:PORT) and key. When ` +
   `you are not connected yet and need the app: ${CONNECT_HOWTO} ` +
-  "The connection lasts while that page stays open on the phone; if a tool later says the connection ended, " +
+  "The connection lasts while that page stays open on the device; if a tool later says the connection ended, " +
   "ask for the sentence again. Before planning a trip or changing one, call `get_planning_guide` and follow it.";
 
 export interface SessionBridgeOptions {
@@ -90,7 +90,7 @@ interface Connection {
 /**
  * The bridge as installed once, with no address in its configuration: it answers the client itself, lists a
  * built-in snapshot of the app's tools, and reaches the app only after the AI calls `connect` with the
- * sentence the user pasted from the iPhone. App tool calls are then forwarded byte for byte.
+ * sentence the user pasted from the iPhone or iPad. App tool calls are then forwarded byte for byte.
  */
 export class SessionBridge {
   private connection: Connection | undefined;
@@ -279,7 +279,7 @@ export class SessionBridge {
     const instructions = typeof result.instructions === "string" ? result.instructions.trim() : "";
     return toolText(
       `Connected to the TripEZGo app${connection.appVersion ? ` ${connection.appVersion}` : ""} at ${baseUrl}. ` +
-        "It stays connected while the TripEZGo MCP page is open on the iPhone." +
+        "It stays connected while the TripEZGo MCP page is open on the iPhone or iPad." +
         (instructions ? `\n\nThe app's instructions:\n\n${instructions}` : ""),
     );
   }
@@ -478,7 +478,7 @@ export function connectTool(): Tool {
     name: CONNECT_TOOL_NAME,
     title: "Connect to the TripEZGo app",
     description:
-      "Connect to the TripEZGo app on the user's iPhone. Call this when the user pastes the connect sentence " +
+      "Connect to the TripEZGo app on the user's iPhone or iPad. Call this when the user pastes the connect sentence " +
       `from the app's TripEZGo MCP page (older versions: 用電腦 AI 編輯), in any of the app's languages: ${SENTENCE_EXAMPLES}. ` +
       "address is the IP:PORT part, token is the key. Calling it again replaces the previous connection. Every " +
       "other TripEZGo tool needs a connection first.",

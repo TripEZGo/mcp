@@ -8,7 +8,7 @@ export const USAGE = `Usage:
   npx -y github:TripEZGo/mcp install <claude-code|codex|claude-desktop|gemini>
       Install the TripEZGo MCP server and planning skill once; it updates itself.
   tripezgo-mcp
-      Run the bridge on stdio. The AI connects with the sentence the iPhone shows
+      Run the bridge on stdio. The AI connects with the sentence the device shows
       (連接 TripEZGo：IP:PORT，金鑰 TOKEN) through the connect tool.
   TRIPEZGO_URL=http://IP:PORT TRIPEZGO_TOKEN=TOKEN npx -y github:TripEZGo/mcp
       Older app versions: bridge to one address and token, shown on the TripEZGo
@@ -116,7 +116,7 @@ function isPrivateIPv4([a, b]: number[], allowLoopback: boolean): boolean {
 }
 
 /**
- * The address `connect` may reach: a literal IPv4 on a private network (the iPhone's Wi-Fi) or Tailscale — never a
+ * The address `connect` may reach: a literal IPv4 on a private network (the device's Wi-Fi) or Tailscale — never a
  * hostname, a public address, loopback or IPv6. A prompt-injected AI could otherwise point the bridge, and the
  * key with it, anywhere. Checked on the text as given, before any URL parsing normalizes odd spellings.
  * `allowLoopback` is for tests that stand a fake app up on this machine.
@@ -125,7 +125,7 @@ export function assertPrivateAddress(raw: string, options: { allowLoopback?: boo
   const reject = (why: string): never => {
     throw new ConfigError(
       `${why}. TripEZGo connects only to a literal IPv4 address on a private network (${PRIVATE_RANGES_TEXT}), ` +
-        "the one the iPhone shows; hostnames and public addresses are refused on purpose",
+        "the one the device shows; hostnames and public addresses are refused on purpose",
     );
   };
   const match = /^(?:([a-z][a-z0-9+.-]*):\/\/)?([^/?#]*)([/?#].*)?$/i.exec(raw.trim());
