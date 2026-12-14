@@ -1468,15 +1468,34 @@ function guideTool(guide) {
 import { createInterface } from "node:readline";
 async function runStdio(input, output, bridge) {
   const lines = createInterface({ input, crlfDelay: Infinity });
-  let chain = Promise.resolve();
-  for await (const line of lines) {
-    chain = chain.then(async () => {
+  let ready = Promise.resolve();
+  const tasks = [];
+  let failure2;
+  const answer = async (line) => {
+    try {
       const replies = await bridge.handle(line);
       for (const reply of replies) output.write(`${reply}
 `);
-    });
+    } catch (error) {
+      failure2 ??= { error };
+    }
+  };
+  for await (const line of lines) {
+    const task = ready.then(() => answer(line));
+    if (isInitialize(line)) ready = task;
+    tasks.push(task);
   }
-  await chain;
+  await Promise.all(tasks);
+  if (failure2) throw failure2.error;
+}
+function isInitialize(line) {
+  if (!line.includes('"initialize"')) return false;
+  try {
+    const message = JSON.parse(line);
+    return typeof message === "object" && message !== null && message.method === "initialize";
+  } catch {
+    return false;
+  }
 }
 
 // src/cli.ts
